@@ -16,13 +16,17 @@ CakeStart is a lightweight CMS plugin for CakePHP 5.4. It provides reusable site
 
 ## Quick start
 
+The current public release is `1.0.0-RC1` (pre-release). Specify the version explicitly when installing with Composer.
+
 ### Try the demo
 
 Prepare an empty MySQL database and a web server pointing to the new application's `webroot/`. Run:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo
+composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 ```
+
+Omit `--no-dev` if you need development tools.
 
 Follow the interactive setup to configure the database and create an administrator. The demo includes a product catalog and news.
 
@@ -31,10 +35,12 @@ Follow the interactive setup to configure the database and create an administrat
 In a configured CakePHP 5.4.5+ (5.4 branch) application with PHP 8.2+ and MySQL:
 
 ```sh
-composer require drzeitraum/cakestart
+composer require drzeitraum/cakestart:1.0.0-RC1
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
+
+CakeStart does not require DebugKit or other development-only packages. For a production installation and troubleshooting, see [Installation](docs/installation.md).
 
 Omit `--routes` if your application has custom routes. See [Installation](docs/installation.md) for both installation methods and [Development](docs/development.md) to work on the plugin itself.
 

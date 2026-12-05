@@ -8,19 +8,23 @@
 
 See [Compatibility](current_state.md) for tested environments.
 
+The current public release is `1.0.0-RC1` (pre-release). The examples specify the version explicitly because Composer defaults to stable releases.
+
 ## Quick start: demo site
 
 Create a separate empty MySQL database, then run:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo
+composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 ```
 
-Confirm initialization and enter the database connection details and website URL. Choose an administrator username and save the generated password and login URL. The installer sets up CakeStart, the catalog and news examples. Configure the web server to serve `my-demo/webroot/`.
+Use `.` instead of `my-demo` to install into the current empty directory. The `--no-dev` flag omits development dependencies such as DebugKit, Bake, PHPUnit and CodeSniffer; omit this flag when you need these tools.
+
+Confirm initialization and enter the database connection details and website URL. Choose an administrator username and save the generated password and login URL. The installer sets up CakeStart, the catalog and news examples. Configure the web server to serve the new application's `webroot/`.
 
 The installer does not create the database or configure your web server. Interactive setup requires CLI PHP with `pdo_mysql` and `proc_open`.
 
-If you skip interactive setup, set `Datasources.default`, `App.fullBaseUrl` and a unique `Security.salt` in `config/app_local.php`. Disable application and CakeStart debug settings for public sites. Run from `my-demo/`:
+If you skip interactive setup, set `Datasources.default`, `App.fullBaseUrl` and a unique `Security.salt` in `config/app_local.php`. Disable application and CakeStart debug settings for public sites. Run from the application root:
 
 ```sh
 composer demo-install
@@ -42,7 +46,26 @@ cd my-site
 Create a database and configure `Datasources.default`, `App.fullBaseUrl` and `Security.salt` in `config/app_local.php` using the standard CakePHP configuration.
 
 ```sh
-composer require drzeitraum/cakestart
+composer require drzeitraum/cakestart:1.0.0-RC1
+```
+
+For production, install only runtime dependencies:
+
+```sh
+composer install --no-dev
+```
+
+CakeStart does not require DebugKit, Bake, PHPUnit or other development-only packages. In an application created from the standard CakePHP skeleton, ensure that `config/plugins.php` does not require an uninstalled development plugin. For example, remove the DebugKit registration if it is not installed, or mark it optional:
+
+```php
+'DebugKit' => ['onlyDebug' => true, 'optional' => true],
+```
+
+If CakePHP reports `Plugin DebugKit could not be found`, check this registration and ensure that application debug mode is disabled. This is a host application configuration issue, not a CakeStart dependency.
+
+Then register and install CakeStart:
+
+```sh
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
