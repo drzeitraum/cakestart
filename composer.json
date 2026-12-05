@@ -1,0 +1,32 @@
+{
+    "name": "drzeitraum/cakestart",
+    "description": "Lightweight CMS plugin for CakePHP",
+    "type": "cakephp-plugin",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Vyacheslav Kotlyarov",
+            "homepage": "https://github.com/drzeitraum",
+            "role": "Developer and Maintainer"
+        }
+    ],
+    "homepage": "https://cakestart.dev/",
+    "support": {
+        "issues": "https://github.com/drzeitraum/cakestart/issues",
+        "source": "https://github.com/drzeitraum/cakestart"
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo_mysql": "*",
+        "cakephp/authentication": "^4.2",
+        "cakephp/cakephp": "~5.4.5",
+        "cakephp/migrations": "^5.2",
+        "josegonzalez/dotenv": "^4.0",
+        "symfony/html-sanitizer": "^7.4.25"
+    },
+    "autoload": {
+        "psr-4": {
+            "CakeStart\\": "src/"
+        }
+    }
+}

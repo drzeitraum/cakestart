@@ -1,0 +1,448 @@
+/**
+ * General
+ */
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    background: #f3f4f6;
+}
+
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+a {
+    text-decoration: none;
+}
+
+hr {
+    background-color: #e3e3e3;
+    opacity: 0.1;
+}
+
+.navbar-brand {
+    color: #212529;
+}
+
+main.container {
+    max-width: 1200px;
+}
+
+/**
+ * Cake Start
+ */
+
+.cs-password {
+    -webkit-text-security: disc;
+}
+
+.cs-icon {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.125em;
+}
+
+.cs-filter-toggle[aria-expanded="true"] .cs-icon {
+    transform: rotate(180deg);
+}
+
+.cs-locked td:not(.actions) {
+    opacity: .55;
+    filter: grayscale(1);
+    transition: opacity .15s ease, filter .15s ease;
+}
+
+.cs-content {
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .375rem;
+    padding: 2rem 2.5em;
+    min-height: calc(100vh - 130px);
+}
+
+.cs-sort-handle {
+    cursor: grab;
+    color: var(--bs-secondary-color);
+    touch-action: none;
+    user-select: none;
+}
+
+.cs-sort-handle:active {
+    cursor: grabbing;
+}
+
+.cs-dragging {
+    opacity: .35;
+}
+
+/**
+ * Sections
+ */
+
+main.container:has(#cs-sections-workspace) {
+    max-width: 1600px;
+}
+
+/* Sections: a single neutral row, including handle, toggle and label. */
+#cs-sections-workspace .cs-tree-branch > ul[data-cs-sort-children] {
+    border-left: 1px solid var(--bs-border-color);
+}
+
+#cs-sections-workspace .cs-tree-row {
+    gap: 0 !important;
+    min-height: 38px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .375rem;
+    background: var(--bs-body-bg);
+    overflow: hidden;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+
+#cs-sections-workspace .cs-tree-row:hover {
+    background: var(--bs-tertiary-bg);
+    border-color: var(--bs-secondary-color);
+}
+
+#cs-sections-workspace .cs-tree-row--active,
+#cs-sections-workspace .cs-tree-row--active:hover {
+    background: var(--bs-secondary-bg);
+    border-color: var(--bs-secondary-color);
+}
+
+#cs-sections-workspace .cs-tree-grip {
+    cursor: grab;
+    flex: 0 0 32px;
+    width: 32px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-secondary-color);
+    background: var(--bs-tertiary-bg);
+    border-right: 1px solid var(--bs-border-color);
+    touch-action: none;
+    user-select: none;
+}
+
+#cs-sections-workspace .cs-tree-grip:hover {
+    color: var(--bs-body-color);
+    background: var(--bs-secondary-bg);
+}
+
+#cs-sections-workspace .cs-tree-grip:active {
+    cursor: grabbing;
+}
+
+#cs-sections-workspace .cs-tree-grip .cs-icon {
+    width: .95em;
+    height: .95em;
+}
+
+#cs-sections-workspace .cs-tree-toggle {
+    flex: 0 0 24px;
+    width: 24px;
+    min-width: 24px;
+    min-height: 36px;
+    padding: 0 !important;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    line-height: 1;
+    font-weight: 600;
+}
+
+#cs-sections-workspace .cs-tree-toggle::before {
+    content: "+";
+}
+
+#cs-sections-workspace .cs-tree-toggle[aria-expanded="true"]::before {
+    content: "−";
+}
+
+#cs-sections-workspace .cs-tree-toggle:hover {
+    color: var(--bs-body-color);
+}
+
+#cs-sections-workspace .cs-tree-toggle:focus-visible {
+    outline: 2px solid var(--bs-secondary-color);
+    outline-offset: -2px;
+}
+
+#cs-sections-workspace .cs-tree-link {
+    min-width: 0;
+    min-height: 36px;
+    padding: .375rem .625rem;
+    color: var(--bs-body-color) !important;
+    font-weight: 400;
+}
+
+#cs-sections-workspace .cs-tree-row--active .cs-tree-link {
+    font-weight: 600;
+}
+
+#cs-sections-workspace .cs-tree-link:focus-visible {
+    outline: 2px solid var(--bs-secondary-color);
+    outline-offset: -3px;
+}
+
+/* The placeholder takes one full row, not just the label area. */
+#cs-sections-workspace .cs-sort-placeholder {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px dashed var(--bs-secondary-color);
+    border-radius: .375rem;
+    background: var(--bs-tertiary-bg);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#cs-sections-workspace .cs-sort-placeholder::before {
+    content: "";
+    flex: 0 0 32px;
+    align-self: stretch;
+    background: var(--bs-secondary-bg);
+    border-right: 1px dashed var(--bs-border-color);
+}
+
+#cs-sections-workspace .cs-sort-placeholder-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0 .625rem 0 2.125rem;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.cs-sort-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1100;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 24px));
+    min-height: 38px;
+    padding: 0;
+    box-sizing: border-box;
+    opacity: .95;
+    border: 1px solid var(--bs-secondary-color);
+    border-radius: .375rem;
+    background: var(--bs-body-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+    color: var(--bs-body-color);
+    font-size: .875rem;
+    overflow: hidden;
+}
+
+.cs-sort-ghost-grip {
+    flex: 0 0 32px;
+    width: 32px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-secondary-color);
+    background: var(--bs-tertiary-bg);
+    border-right: 1px solid var(--bs-border-color);
+}
+
+.cs-sort-ghost-grip .cs-icon {
+    width: .95em;
+    height: .95em;
+}
+
+.cs-sort-ghost-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0 .75rem;
+}
+
+#cs-sections-workspace.cs-sort-saving .cs-sections-sidebar {
+    pointer-events: none;
+    opacity: .7;
+}
+
+#cs-sections-workspace .cs-section-fields {
+    max-width: 860px;
+}
+
+#cs-sections-workspace .cs-sections-sidebar {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+@media (min-width: 992px) {
+    #cs-sections-workspace {
+        min-height: calc(100dvh - 220px);
+    }
+
+    #cs-sections-workspace .cs-sections-sidebar {
+        border-bottom: 0;
+        border-right: 1px solid var(--bs-border-color);
+    }
+}
+
+#cs-sections-workspace .cs-section-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 1020;
+    background: var(--bs-body-bg);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, .04);
+}
+
+#cs-sections-workspace .cs-tree-link {
+    min-width: 0;
+}
+
+#cs-sections-workspace .cs-cell-sort-column {
+    width: 32px;
+}
+
+#cs-sections-workspace .cs-cell-actions-column {
+    width: 135px;
+}
+
+
+/* Sections: drag an expanded section as one complete branch. */
+#cs-sections-workspace .cs-sort-placeholder {
+    display: list-item;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: .375rem;
+    outline: 1px dashed var(--bs-secondary-color);
+    outline-offset: -1px;
+    background: var(--bs-tertiary-bg);
+    overflow: visible;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+#cs-sections-workspace .cs-sort-placeholder::before {
+    content: none;
+}
+
+#cs-sections-workspace .cs-sort-placeholder > .cs-tree-row,
+#cs-sections-workspace .cs-sort-placeholder > .cs-tree-branch {
+    opacity: .50;
+}
+
+#cs-sections-workspace .cs-sort-placeholder .cs-tree-row {
+    border-style: dashed;
+}
+
+#cs-sections-workspace .cs-sort-ghost--branch {
+    display: block;
+    min-height: 0;
+    max-height: none;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .14);
+    overflow: visible;
+    opacity: .96;
+    pointer-events: none;
+    list-style: none;
+}
+
+#cs-sections-workspace .cs-sort-ghost--branch > .cs-tree-item {
+    margin: 0 !important;
+}
+
+#cs-sections-workspace .cs-sort-ghost--branch .cs-tree-row {
+    background: var(--bs-body-bg);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+}
+
+/* Flat sortable: full-height insertion preview, matching Sections tree. */
+[data-cs-sortable] > tr.cs-flat-placeholder > td {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.cs-flat-placeholder-box {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px dashed var(--bs-secondary-color);
+    border-radius: .375rem;
+    background: var(--bs-tertiary-bg);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cs-flat-placeholder-grip {
+    flex: 0 0 32px;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px dashed var(--bs-border-color);
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    opacity: .5;
+}
+
+.cs-flat-placeholder-grip .cs-icon {
+    width: .95em;
+    height: .95em;
+}
+
+.cs-flat-placeholder-label {
+    padding: 0 .625rem;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+    font-weight: 500;
+    opacity: .75;
+}
+
+@media (max-width: 991.98px) {
+    #adminMenu .dropdown-menu {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+    }
+
+    #adminMenu .dropdown-item {
+        padding: .5rem 1rem;
+    }
+}
+
+/**
+ * Vendor
+ */
+
+#toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1080;
+}
+
+.fs-7 {
+    font-size: .75rem !important;
+}
+
+.modal {
+    scrollbar-gutter: stable both-edges;
+}

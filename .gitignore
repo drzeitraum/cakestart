@@ -1,0 +1,21 @@
+# Local development
+/.idea/
+/.vscode/
+/vendor/
+/tmp/
+/logs/
+/composer.lock
+
+# Private files
+AGENTS.md
+/docs/handoff_prompt.md
+.env
+auth.json
+*.zip
+*.sql
+*.log
+/docs/agents/
+
+# OS generated files
+.DS_Store
+Thumbs.db

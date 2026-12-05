@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_mysql
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          composer validate --strict
+          composer update --no-interaction --prefer-dist
+          composer check-platform-reqs
+          composer audit --locked
+      - name: Run PHP smoke tests
+        run: |
+          for test in tests/smoke/*.php; do
+            php "$test" || exit 1
+          done
+      - name: Run JavaScript smoke tests
+        run: |
+          for test in tests/smoke/*.mjs; do
+            node "$test" || exit 1
+          done

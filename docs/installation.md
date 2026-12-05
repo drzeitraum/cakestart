@@ -1,0 +1,70 @@
+# Installation
+
+## Requirements
+
+- PHP 8.2+ with `intl`, `mbstring` and `pdo_mysql`, Composer and MySQL.
+- CakePHP 5.4.5 or later in the 5.4 branch (installed automatically with the demo).
+- A web server pointing to the application's `webroot/`.
+
+See [Compatibility](current_state.md) for tested environments.
+
+## Quick start: demo site
+
+Create a separate empty MySQL database, then run:
+
+```sh
+composer create-project drzeitraum/cakestart-demo my-demo
+```
+
+Confirm initialization and enter the database connection details and website URL. Choose an administrator username and save the generated password and login URL. The installer sets up CakeStart, the catalog and news examples. Configure the web server to serve `my-demo/webroot/`.
+
+The installer does not create the database or configure your web server. Interactive setup requires CLI PHP with `pdo_mysql` and `proc_open`.
+
+If you skip interactive setup, set `Datasources.default`, `App.fullBaseUrl` and a unique `Security.salt` in `config/app_local.php`. Disable application and CakeStart debug settings for public sites. Run from `my-demo/`:
+
+```sh
+composer demo-install
+```
+
+The equivalent command is `bin/cake demo install`. Use `--resume` only after inspecting a failed installation on the same demo database. A partially applied migration may require manual recovery. Do not initialize the demo on an existing site's database. Ordinary `composer install` and `composer update` do not initialize the database.
+
+See [Demo](demo.md) for the example pages and source code.
+
+## Install the CMS only
+
+If you do not have a CakePHP application yet, create one:
+
+```sh
+composer create-project cakephp/app my-site "5.4.*"
+cd my-site
+```
+
+Create a database and configure `Datasources.default`, `App.fullBaseUrl` and `Security.salt` in `config/app_local.php` using the standard CakePHP configuration.
+
+```sh
+composer require drzeitraum/cakestart
+bin/cake plugin load CakeStart
+bin/cake cakestart install --routes
+```
+
+The installer creates the CMS schema, Home and 404 Sections, a Default Layout, roles, permissions and the first administrator. An existing enabled administrator is preserved.
+
+If your application has custom routes, omit `--routes` and follow [Routing](routing.md). Register the plugin only if it is not already loaded. The `--routes` option backs up original routes to `config/routes.cakestart-backup.php` and refuses a conflicting backup. Reconcile migration history before installing over a manually created CMS schema.
+
+## First sign-in
+
+Open the login URL printed by the installer. Sign in, change the generated password under **Users → your account → Edit** and keep your personal login URL private.
+
+Before going live, make `tmp/`, `logs/` and the Sitemap output directory writable by PHP, use HTTPS and disable both CakePHP debug (`debug` = `false` in `config/app_local.php`) and CakeStart debug (`Debug.enabled` = `false`, `Debug.userId` = `null` in `config/cakestart.php`). See [Security](security.md).
+
+## Update CakeStart
+
+Back up the application and database. Review the release notes, then update the dependency and check and apply any required plugin migrations:
+
+```sh
+composer update drzeitraum/cakestart --with-dependencies
+bin/cake migrations status -p CakeStart
+bin/cake migrations migrate -p CakeStart
+```
+
+Do not run demo initialization on an existing site. To edit the plugin itself, see [Development](development.md).
