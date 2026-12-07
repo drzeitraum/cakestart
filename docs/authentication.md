@@ -30,4 +30,6 @@ In shared and personal modes, invalid login links and unauthorized guest request
 
 Sessions use `CakeStart.Sessions` (`cs_sessions`). The authenticator reloads the enabled user and role and checks a keyed identity fingerprint. Password changes, regenerated selectors and disabled users/roles invalidate existing authentication on the next request.
 
+After successfully changing their own password or regenerating their personal link, administrators are signed out and sent to the correct login form with a confirmation message. Editing another user does not sign out the acting administrator. Guest requests still never disclose secret login URLs.
+
 Login throttling allows ten attempts per 900-second window by default, using the remote address (IPv6 prefix). Blocked attempts return 429; limiter failure returns 503. Configure trusted proxies properly; forwarded client headers are not trusted by default. Keep the authentication middleware registered once and retain the host CSRF middleware. See [Security](security.md) and [Permissions](permissions.md).

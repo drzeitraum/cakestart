@@ -65,6 +65,17 @@ class LoginKey
         };
     }
 
+    /** Return the login URL for an authenticated user's own credential change. */
+    public static function reauthenticationPath(string $selector): string
+    {
+        return match (self::mode()) {
+            'standard' => self::path(),
+            'shared' => self::path((string)Configure::read('CakeStart.Auth.loginKey')),
+            'personal' => self::path(self::token($selector)),
+            default => throw new \LogicException('Invalid login mode.'),
+        };
+    }
+
     public static function path(?string $key = null): string
     {
         return '/admin/login' . ($key === null ? '' : '/' . $key);

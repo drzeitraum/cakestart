@@ -30,4 +30,6 @@ In den Modi shared und personal liefern ungültige Login-Links und unberechtigte
 
 Sitzungen verwenden `CakeStart.Sessions` (`cs_sessions`). Der Authenticator lädt den aktiven Benutzer und die aktive Rolle erneut und prüft einen schlüsselgebundenen Identitätsfingerabdruck. Passwortänderungen, neu erzeugte Selektoren und deaktivierte Benutzer oder Rollen machen die bestehende Authentifizierung bei der nächsten Anfrage ungültig.
 
+Nach dem erfolgreichen Ändern des eigenen Passworts oder Neuerzeugen des eigenen persönlichen Links werden Administratoren abgemeldet und mit einer Bestätigung zum richtigen Login-Formular weitergeleitet. Das Bearbeiten anderer Benutzer beendet die eigene Sitzung nicht. Gastanfragen legen weiterhin keine geheimen Login-URLs offen.
+
 Standardmäßig sind zehn Login-Versuche pro 900-Sekunden-Zeitfenster erlaubt, anhand der Remote-Adresse (IPv6-Präfix). Blockierte Versuche liefern 429; ein Ausfall der Limitierung liefert 503. Konfigurieren Sie vertrauenswürdige Proxys korrekt; weitergeleitete Client-Header werden standardmäßig nicht vertraut. Registrieren Sie die Authentifizierungs-Middleware nur einmal und behalten Sie die CSRF-Middleware der Anwendung bei. Siehe [Sicherheit](security.md) und [Berechtigungen](permissions.md).

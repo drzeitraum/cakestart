@@ -74,6 +74,16 @@ class UsersController extends AppController
                 return !$user->hasErrors() && (bool)$users->save($user);
             });
             if ($saved) {
+                if ($isSelf && ($password !== '' || $regenerate)) {
+                    $loginPath = LoginKey::reauthenticationPath($user->login_key);
+                    $this->Authentication->logout();
+                    $this->Flash->success($password !== ''
+                        ? __('Your password has been changed. Please sign in again.')
+                        : __('Your personal login URL has been changed. Please sign in again.'));
+
+                    return $this->Modal->success($loginPath);
+                }
+
                 $this->Flash->success($id === null ? __('The user has been added') : __('The user has been saved'));
                 return $this->Modal->success(['action' => 'index']);
             }
