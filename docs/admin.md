@@ -2,6 +2,10 @@
 
 CakeStart provides a Bootstrap administration interface with shared forms, buttons, filters, modals and ordering.
 
+The top bar highlights the current area. Sections and Layouts remain direct links; Users groups Users, Roles and Permissions, Tools contains Sitemap, and Help links to documentation and issue reporting. Menu entries are filtered by route permissions. The footer reads the installed CakeStart version from `VERSION.txt`.
+
+The administration and login layouts use the plugin’s own blue CS favicon (`webroot/img/admin-favicon.ico` inside CakeStart), independently of the public application favicon. The application remains responsible for its public icon. The admin stylesheet defines `--cs-framework-accent: #d33c43` for the CakePHP-inspired accent; the navigation bar remains blue.
+
 ## Add an application controller
 
 `src/Controller/Admin/ExamplesController.php`:

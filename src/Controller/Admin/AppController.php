@@ -51,10 +51,6 @@ class AppController extends BaseController
 
         $service = new PermissionService();
         $userId = (int)$identity->getIdentifier();
-        if ($request->getParam('plugin') === 'CakeStart' && in_array($request->getParam('controller'), ['Users', 'Roles', 'Permissions'], true)) {
-            if (!$service->isAdmin($userId)) throw new ForbiddenException();
-            return;
-        }
         if (!$service->canRequest($userId, $request)) {
             throw new ForbiddenException();
         }

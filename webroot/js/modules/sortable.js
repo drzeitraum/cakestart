@@ -12,7 +12,16 @@ async function saveOrder(url, data) {
             'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
             'X-CSRF-Token': csrfToken(), 'Accept': 'application/json'
         }, body: body.toString()});
-    if (!response.ok || response.redirected) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok || response.redirected) {
+        const error = new Error(`HTTP ${response.status}`);
+        if (response.status === 422 && !response.redirected) {
+            const result = await response.json().catch(() => null);
+            if (typeof result?.message === 'string') {
+                error.serverMessage = result.message;
+            }
+        }
+        throw error;
+    }
 }
 
 function initFlat(list) {
@@ -153,22 +162,16 @@ function initTree(root) {
         return level;
     };
     const directNodes = list => [...list.children].filter(el => el.matches('.cs-tree-item[data-id]'));
-    const serialize = () => {
-        const rows = [];
-        const walk = (list, parentId = null) => {
-            directNodes(list).forEach((item, priority) => {
-                const id = Number(item.dataset.id);
-                rows.push({id, parent_id: parentId, priority});
-                const children = childList(item);
-                if (children) walk(children, id);
-            });
-        };
-        walk(topList);
-        return rows;
+    const order = list => directNodes(list).map(item => Number(item.dataset.id));
+    const parentId = list => {
+        const host = list.closest('.cs-tree-item[data-id]');
+        return host ? Number(host.dataset.id) : null;
     };
     const syncToggles = () => {
         for (const item of root.querySelectorAll('.cs-tree-item[data-id]')) {
-            const hasChildren = directNodes(childList(item) || document.createElement('ul')).length > 0;
+            const branch = item.querySelector(':scope > .cs-tree-branch');
+            if (branch?.dataset.loaded !== '1') continue;
+            const hasChildren = directNodes(childList(item)).length > 0;
             const toggle = item.querySelector(':scope > .cs-tree-row .cs-tree-toggle');
             toggle?.classList.toggle('invisible', !hasChildren);
             if (!hasChildren) {
@@ -256,13 +259,15 @@ function initTree(root) {
     // Unlike a middle-of-row drop, merely hovering a parent never creates children.
     const chooseVertical = (x, y) => {
         const {placeholder, item} = dragging;
+        const viewport = root.getBoundingClientRect();
+        if (y < viewport.top || y > viewport.bottom) return;
         const el = document.elementFromPoint(x, y);
         let row = el?.closest('.cs-tree-row');
         if (!row || !root.contains(row) || placeholder.contains(row) || item.contains(row) || row.closest('.cs-tree-item') === item) {
             let best = null, distance = 34;
             for (const candidate of root.querySelectorAll('.cs-tree-row')) {
                 const r = candidate.getBoundingClientRect();
-                if (!r.height || !r.width || placeholder.contains(candidate) || candidate.closest('.cs-tree-item') === item || item.contains(candidate)) continue;
+                if (!r.height || !r.width || r.bottom <= viewport.top || r.top >= viewport.bottom || placeholder.contains(candidate) || candidate.closest('.cs-tree-item') === item || item.contains(candidate)) continue;
                 const dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
                 const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
                 const d = Math.hypot(dx, dy);
@@ -328,7 +333,7 @@ function initTree(root) {
         workspace.append(ghost);
         dragging = {item, fromList, fromNext, display, placeholder, ghost,
             offsetX: x - rect.left, offsetY: y - rect.top, startX: x,
-            fromDepth: depth(fromList), lastVerticalY: y, previous: JSON.stringify(serialize())};
+            fromDepth: depth(fromList), lastVerticalY: y, previous: order(fromList).join(',')};
         workspace.classList.add('cs-tree-dragging');
         moveGhost(e.clientX, e.clientY);
     }
@@ -356,18 +361,28 @@ function initTree(root) {
         item.style.display = display;
         newList.insertBefore(item, placeholder);
         if (newParent) expand(newParent);
-        const after = serialize();
-        if (JSON.stringify(after) === previous) { cleanup(); return; }
+        const from = parentId(fromList), to = parentId(newList);
+        const move = {
+            id: Number(item.dataset.id),
+            from_parent_id: from,
+            to_parent_id: to,
+            from_order: order(fromList),
+            to_order: order(newList)
+        };
+        if (fromList === newList && move.to_order.join(',') === previous) { cleanup(); return; }
         saving = true;
         workspace.classList.add('cs-sort-saving');
         cleanup();
         try {
-            await saveOrder(root.dataset.action, {tree: JSON.stringify(after)});
-            // Keep the updated tree in place; the POST already persisted its order.
+            await saveOrder(root.dataset.action, {tree_move: JSON.stringify(move)});
+            // Refresh the selected form and its public URL if its ancestry changed.
+            if (from !== to && item.querySelector('.cs-tree-link[aria-current="page"]')) {
+                window.location.reload();
+            }
         } catch (error) {
             fromList.insertBefore(item, fromNext?.parentElement === fromList ? fromNext : null);
             syncToggles();
-            window.alert(root.dataset.error || 'Could not save section order');
+            window.alert(error.serverMessage || root.dataset.error || 'Could not save section order');
             console.error('CakeStart sortable tree:', error);
         } finally {
             saving = false;
@@ -377,7 +392,7 @@ function initTree(root) {
     function onCancel() { revert(); }
 
     root.addEventListener('pointerdown', e => {
-        if (saving || e.button !== 0 || !e.isPrimary) return;
+        if (saving || e.button !== 0 || !e.isPrimary || root.querySelector('[aria-busy="true"]')) return;
         const handle = e.target.closest('[data-cs-sort-handle]');
         if (!handle || !root.contains(handle)) return;
         const item = handle.closest('.cs-tree-item[data-id]');

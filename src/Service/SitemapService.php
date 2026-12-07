@@ -7,6 +7,8 @@ use Cake\Core\App;
 use Cake\Core\Configure;
 use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\Table;
+use CakeStart\Utility\PublicUrl;
+use CakeStart\Model\Table\SectionsTable;
 use DateTimeInterface;
 use Generator;
 use RuntimeException;
@@ -20,15 +22,9 @@ class SitemapService
     private const HEADER = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     private const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
-    public function generate(?string $baseUrl = null): array
+    public function generate(?string $baseUrl = null, ?string $basePath = null): array
     {
-        $baseUrl = rtrim($baseUrl ?? (string)Configure::read('App.fullBaseUrl'), '/');
-        $parts = parse_url($baseUrl);
-        if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || !$parts || !in_array($parts['scheme'] ?? '', ['http', 'https'], true)
-            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
-            || !empty($parts['path'])) {
-            throw new RuntimeException('Set App.fullBaseUrl or --base-url to the public HTTP(S) origin.');
-        }
+        $baseUrl = PublicUrl::siteBase($baseUrl, $basePath);
 
         $directory = rtrim(WWW_ROOT, '/\\') . DIRECTORY_SEPARATOR;
         if (!is_dir($directory) || !is_writable($directory)) {
@@ -92,8 +88,8 @@ class SitemapService
     protected function entries(): Generator
     {
         $sections = $this->fetchTable('CakeStart.Sections')->find()
-            ->select(['id', 'parent_id', 'slug', 'controller', 'action', 'prefix', 'item_suffix', 'is_indexable', 'is_in_sitemap', 'created', 'modified', 'sitemap_changefreq', 'sitemap_priority'])
-            ->where(['is_enabled' => true])->orderBy(['priority' => 'ASC', 'id' => 'ASC'])->all();
+            ->select(['id', 'parent_id', 'slug', 'locale', 'page_type', 'controller', 'action', 'prefix', 'item_suffix', 'is_enabled', 'is_indexable', 'is_in_sitemap', 'created', 'modified', 'sitemap_changefreq', 'sitemap_priority'])
+            ->orderBy(['priority' => 'ASC', 'id' => 'ASC'])->all();
         $children = [];
         foreach ($sections as $section) $children[(int)$section->parent_id][] = $section;
 
@@ -105,24 +101,65 @@ class SitemapService
     private function sectionEntries(array $children, array $cellDates, array $inherited, int $parentId = 0, string $base = ''): Generator
     {
         foreach ($children[$parentId] ?? [] as $section) {
+            if (!$section->is_enabled) {
+                continue;
+            }
             $slug = (string)$section->slug;
             if (!preg_match('/^[a-z0-9-]+$/D', $slug)) continue;
-            if ($parentId === 0 && $slug === '404') continue;
+            if (($parentId === 0 && ($slug === '404' || SectionsTable::isReservedRootSlug($slug)))
+                || (Configure::read('CakeStart.Localization.enabled', false) && $section->page_type === '404')) continue;
 
             $settings = $this->settings($section, $inherited);
             $path = $base . '/' . $slug;
             $publicPath = $parentId === 0 && $slug === 'home' ? '/' : $path . '/';
             if ($section->is_in_sitemap && $section->is_indexable) {
-                $table = $section->controller && !$section->action ? $this->resourceTable($section) : null;
+                $provider = $section->controller && !$section->action ? $this->resourceProvider($section) : null;
+                $table = $provider === null && $section->controller && !$section->action
+                    ? $this->resourceTable($section)
+                    : null;
                 $resourceDate = $table ? $this->resourceDate($table, $section) : null;
                 $date = self::latestDate($section->modified, $section->created, $cellDates[(int)$section->id] ?? null, $resourceDate);
                 yield [$publicPath, $date, ...$settings];
-                if ($table) yield from $this->resourceEntries($table, $section, $path, $children[(int)$section->id] ?? [], $settings);
+                if ($provider !== null) {
+                    yield from $this->itemEntries($provider($section), $section, $path, $children[(int)$section->id] ?? [], $settings);
+                } elseif ($table) {
+                    yield from $this->resourceEntries($table, $section, $path, $children[(int)$section->id] ?? [], $settings);
+                }
             }
 
             // SEO flags apply to a section and its own resource records, not its child sections.
             yield from $this->sectionEntries($children, $cellDates, $settings, (int)$section->id, $path);
         }
+    }
+
+    private function resourceProvider(object $section): ?callable
+    {
+        $controller = (string)$section->controller;
+        $prefix = trim((string)$section->prefix, '/');
+        if (!preg_match('/^[A-Z][A-Za-z0-9]*$/D', $controller)
+            || ($prefix && !preg_match('#^[A-Z][A-Za-z0-9]*(?:/[A-Z][A-Za-z0-9]*)*$#D', $prefix))) {
+            return null;
+        }
+        $key = $prefix === '' ? $controller : $prefix . '/' . $controller;
+        $providers = Configure::read('CakeStart.Sitemap.providers', []);
+        if (!is_array($providers)) {
+            throw new RuntimeException('Invalid sitemap providers configuration.');
+        }
+        if (!array_key_exists($key, $providers)) {
+            return null;
+        }
+
+        $provider = $providers[$key];
+        if (!is_callable($provider)) {
+            throw new RuntimeException('Invalid sitemap provider: ' . $key);
+        }
+
+        $class = App::className($controller, $prefix ? 'Controller/' . $prefix : 'Controller', 'Controller');
+        if (!$class || !method_exists($class, 'view')) {
+            throw new RuntimeException('Sitemap provider requires a resource controller: ' . $key);
+        }
+
+        return $provider;
     }
 
     private function resourceTable(object $section): ?Table
@@ -159,11 +196,20 @@ class SitemapService
         }
         $query->select(array_map($table->aliasField(...), $fields), true)->orderBy([$table->aliasField('slug') => 'ASC'])->disableBufferedResults();
 
+        yield from $this->itemEntries($query->all(), $section, $path, $children, $inherited);
+    }
+
+    private function itemEntries(iterable $items, object $section, string $path, array $children, array $inherited): Generator
+    {
         $suffix = trim((string)$section->item_suffix);
         $childSlugs = [];
         foreach ($children as $child) $childSlugs[$child->slug] = true;
-        foreach ($query->all() as $item) {
-            $slug = (string)$item->slug;
+        foreach ($items as $item) {
+            $item = (object)$item;
+            if (!(bool)($item->is_enabled ?? true) || !(bool)($item->is_indexable ?? true) || !(bool)($item->is_in_sitemap ?? true)) {
+                continue;
+            }
+            $slug = (string)($item->slug ?? '');
             if (!preg_match('/^[a-z0-9-]+$/D', $slug) || isset($childSlugs[$slug . $suffix])) continue;
             yield [$path . '/' . rawurlencode($slug . $suffix), self::latestDate($item->modified ?? null, $item->created ?? null), ...$this->settings($item, $inherited)];
         }

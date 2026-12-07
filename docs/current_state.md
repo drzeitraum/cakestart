@@ -9,6 +9,6 @@
 
 The current public release is `1.0.0-RC1`. These checks do not constitute exhaustive production or compatibility testing.
 
-CakeStart manages one site per application. Business workflows, checkout, payments, multilingual content storage and automatic redirects are application concerns. The Admin interface is currently English; full localization is not included.
+CakeStart manages one site per application. Business workflows, checkout, payments, automatic redirects and project-specific content translation are application concerns. The Admin interface is currently English; full localization is not included.
 
 See [Installation](installation.md) and [Security](security.md).

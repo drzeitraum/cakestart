@@ -28,3 +28,5 @@ CakeStart renders the Section and its Cells, wraps the result in `page.php`, the
 Each element receives `$section`, `$navigation`, `$breadcrumbs` and `$content`. `$pageMeta` supplies the page metadata for the host to render (see [SEO](seo.md)). Escape text values; `$content` is rendered HTML.
 
 Circular inheritance is rejected. A Layout cannot be deleted while Sections or child Layouts reference it.
+
+For navigation, breadcrumbs and page metadata, use the [Developer API](api.md). Existing layout variables remain supported.

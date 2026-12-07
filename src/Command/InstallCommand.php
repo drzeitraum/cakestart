@@ -12,6 +12,7 @@ use Cake\Database\Driver\Mysql;
 use Cake\Datasource\ConnectionManager;
 use Cake\Utility\Security;
 use CakeStart\Utility\LoginKey;
+use CakeStart\Utility\PublicUrl;
 use Migrations\Command\MigrateCommand;
 use Migrations\Command\SeedCommand;
 
@@ -73,6 +74,7 @@ class InstallCommand extends Command
                 throw new \RuntimeException('Users already exist but no enabled administrator was found. Restore administrative access separately.');
             }
 
+            $baseUrl = Configure::read('App.fullBaseUrl') ? PublicUrl::siteBase() : PublicUrl::mountPath();
             $username = $io->ask('Administrator username', 'admin');
             if ($username === '' || mb_strlen($username) > 100) {
                 throw new \RuntimeException('Invalid administrator username.');
@@ -91,11 +93,10 @@ class InstallCommand extends Command
             };
             $io->success('CakeStart installed successfully.');
             $io->out('Save these credentials securely. They will not be displayed again.');
-            $baseUrl = rtrim((string)Configure::read('App.fullBaseUrl'), '/');
-            if ($baseUrl !== '') {
+            if (Configure::read('App.fullBaseUrl')) {
                 $io->out('Login URL: ' . $baseUrl . $loginPath);
             } else {
-                $io->out('Login path: ' . $loginPath);
+                $io->out('Login path: ' . $baseUrl . $loginPath);
             }
             $io->out('Username: ' . $user->username);
             $io->out('Password: ' . $password);

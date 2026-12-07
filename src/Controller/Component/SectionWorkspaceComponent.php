@@ -14,7 +14,7 @@ class SectionWorkspaceComponent extends Component
     public function prepare(object $section): void
     {
         $controller = $this->getController();
-        $controller->set($this->data($this->sections(), $section, 'collection:' . $controller->getRequest()->getParam('controller')));
+        $controller->set($this->treeData($section, 'collection:' . $controller->getRequest()->getParam('controller')));
         $controller->set('collectionWorkspace', true);
     }
 
@@ -50,6 +50,9 @@ class SectionWorkspaceComponent extends Component
 
     private function collectionData(array $allSections): array
     {
+        if (!$allSections) {
+            return [[], [], []];
+        }
         $controller = $this->getController();
         $sections = $controller->fetchTable('CakeStart.Sections');
         $classes = $sections->collectionClasses();
@@ -76,6 +79,7 @@ class SectionWorkspaceComponent extends Component
                 if (!isset($countsByTable[$alias])) {
                     $query = $controller->fetchTable($alias)->find();
                     $query->select(['section_id', 'total' => $query->func()->count('*')])
+                        ->where(['section_id IN' => array_keys($allSections)])
                         ->groupBy(['section_id'])->disableHydration();
                     $countsByTable[$alias] = [];
                     foreach ($query->all() as $row) {
@@ -115,46 +119,69 @@ class SectionWorkspaceComponent extends Component
         return [$tabs, $totals, $inactive];
     }
 
-    public function data(array $allSections, ?object $selectedSection, string $tab): array
+    /** Load roots, the selected section's path and its children, or one requested branch. */
+    public function treeData(?object $selectedSection, string $tab, ?int $branchId = null): array
     {
+        $table = $this->getController()->fetchTable('CakeStart.Sections');
         $selectedId = $selectedSection ? (int)$selectedSection->id : null;
         $canViewCells = $this->canRoute(['plugin' => 'CakeStart', 'prefix' => 'Admin', 'controller' => 'SectionCells', 'action' => 'index']);
-        $treeChildren = [];
-        foreach ($allSections as $item) {
-            $parentId = $item->parent_id !== null && isset($allSections[$item->parent_id]) ? (int)$item->parent_id : 0;
-            $treeChildren[$parentId][] = $item;
-
-            $parts = [];
-            $current = $item;
-            $visited = [];
-            while ($current && !isset($visited[$current->id])) {
-                $visited[$current->id] = true;
-                array_unshift($parts, $current->slug);
-                $current = $current->parent_id ? ($allSections[$current->parent_id] ?? null) : null;
-            }
-            $item->public_url = $item->parent_id === null && $item->slug === 'home' ? '/' : '/' . implode('/', $parts) . '/';
-        }
-
-        if ($selectedId !== null && isset($allSections[$selectedId])) $selectedSection = $allSections[$selectedId];
-
         $expandedIds = [];
-        $current = $selectedSection;
-        while ($current && !isset($expandedIds[$current->id])) {
-            $expandedIds[(int)$current->id] = true;
-            $current = $current->parent_id !== null ? ($allSections[$current->parent_id] ?? null) : null;
+        $parts = [];
+
+        if ($branchId === null && $selectedSection) {
+            $expandedIds[$selectedId] = true;
+            $current = $table->find()->select(['id', 'parent_id', 'slug'])->where(['id' => $selectedId])->first();
+            $seen = [];
+            while ($current && !isset($seen[$current->id])) {
+                $seen[(int)$current->id] = true;
+                array_unshift($parts, $current->slug);
+                if ($current->parent_id === null) {
+                    break;
+                }
+                $expandedIds[(int)$current->parent_id] = true;
+                $current = $table->find()->select(['id', 'parent_id', 'slug'])
+                    ->where(['id' => $current->parent_id])->first();
+            }
+            $selectedSection->public_url = $parts === ['home'] ? '/' : '/' . implode('/', $parts) . '/';
         }
 
-        // Count cells for all sections in one query.
+        $query = $table->find()->select(['id', 'parent_id', 'name', 'slug', 'controller', 'prefix', 'priority', 'is_enabled'])
+            ->orderBy(['priority' => 'ASC', 'id' => 'ASC']);
+        if ($branchId !== null) {
+            $query->where(['parent_id' => $branchId]);
+        } elseif ($expandedIds) {
+            $query->where(['OR' => ['parent_id IS' => null, 'parent_id IN' => array_keys($expandedIds)]]);
+        } else {
+            $query->where(['parent_id IS' => null]);
+        }
+        $visible = $query->all()->indexBy('id')->toArray();
+        $treeChildren = [];
+        foreach ($visible as $item) {
+            $treeChildren[$item->parent_id ?? 0][] = $item;
+        }
+
+        $hasChildren = [];
         $cellCounts = [];
-        if ($canViewCells) {
-            $countQuery = $this->getController()->fetchTable('CakeStart.SectionCells')->find();
-            $countQuery->select(['section_id', 'cell_count' => $countQuery->func()->count('*')])->groupBy(['section_id']);
-            foreach ($countQuery->all() as $row) $cellCounts[(int)$row->section_id] = (int)$row->cell_count;
+        if ($visible) {
+            $ids = array_keys($visible);
+            $childrenQuery = $table->find()->select(['parent_id'])
+                ->where(['parent_id IN' => $ids])->distinct(['parent_id'])->disableHydration();
+            foreach ($childrenQuery->all() as $row) {
+                $hasChildren[(int)$row['parent_id']] = true;
+            }
+            if ($canViewCells) {
+                $countQuery = $this->getController()->fetchTable('CakeStart.SectionCells')->find();
+                $countQuery->select(['section_id', 'cell_count' => $countQuery->func()->count('*')])
+                    ->where(['section_id IN' => $ids])->groupBy(['section_id']);
+                foreach ($countQuery->all() as $row) {
+                    $cellCounts[(int)$row->section_id] = (int)$row->cell_count;
+                }
+            }
         }
 
-        [$allCollectionTabs, $collectionCounts, $inactiveCollections] = $this->collectionData($allSections);
+        [$allCollectionTabs, $collectionCounts, $inactiveCollections] = $this->collectionData($visible);
         $collectionTabs = $allCollectionTabs[$selectedId] ?? [];
 
-        return compact('treeChildren', 'selectedSection', 'expandedIds', 'selectedId', 'tab', 'cellCounts', 'collectionCounts', 'collectionTabs', 'inactiveCollections', 'canViewCells');
+        return compact('treeChildren', 'hasChildren', 'selectedSection', 'expandedIds', 'selectedId', 'tab', 'cellCounts', 'collectionCounts', 'collectionTabs', 'inactiveCollections', 'canViewCells');
     }
 }

@@ -3,23 +3,26 @@ $this->assign('title', $role->name);
 $isAdmin = $role->code === 'admin';
 ?>
 
+<?php $canManage = $this->Permission->isAdmin(); ?>
 <?= $this->element('CakeStart.admin/user_tabs') ?>
 
 <div class="row align-items-center mb-2">
     <div class="col small">
-        <?= $this->Html->link('← ' . __('Roles'), ['action' => 'index']) ?>
+        <?php if ($this->Permission->canRoute(['action' => 'index'])) { ?><?= $this->Html->link('← ' . __('Roles'), ['action' => 'index']) ?><?php } ?>
     </div>
 
-    <div class="col-auto">
-        <div class="btn-group" role="group" aria-label="<?= h(__('Record actions')) ?>">
-            <?php if (!$isAdmin) { ?>
-                <div class="h5">
-                    <?= $this->element('btn/switch', ['id' => $role->id, 'is_enabled' => $role->is_enabled]) ?>
-                </div>
-            <?php } ?>
-            <?= $this->element('btn/edit', ['url' => [$role->id]]) ?>
+    <?php if ($canManage) { ?>
+        <div class="col-auto">
+            <div class="btn-group" role="group" aria-label="<?= h(__('Record actions')) ?>">
+                <?php if (!$isAdmin) { ?>
+                    <div class="h5">
+                        <?= $this->element('btn/switch', ['id' => $role->id, 'is_enabled' => $role->is_enabled]) ?>
+                    </div>
+                <?php } ?>
+                <?= $this->element('btn/edit', ['url' => [$role->id]]) ?>
+            </div>
         </div>
-    </div>
+    <?php } ?>
 </div>
 
 <h1 class="mb-2 text-break text-warning"><?= h($role->name) ?></h1>
@@ -29,7 +32,11 @@ $isAdmin = $role->code === 'admin';
 <?php if ($isAdmin) { ?>
     <p class="text-muted"><?= __('The administrator has full access. No individual role permissions are required.') ?></p>
 <?php } else { ?>
-    <?= $this->Form->create(null) ?>
+    <?php if ($canManage) { ?>
+        <?= $this->Form->create(null) ?>
+    <?php } else { ?>
+        <p class="text-muted"><?= __('Read-only access') ?></p>
+    <?php } ?>
     <?php
     $groups = [];
     foreach ($permissions as $permission) {
@@ -92,8 +99,9 @@ $isAdmin = $role->code === 'admin';
                                         <td class="text-center pe-3">
                                             <div class="form-check form-switch d-inline-flex m-0">
                                                 <input type="checkbox" class="form-check-input" name="allowed[]"
+                                                       <?= !$canManage && $permission->is_enabled ? 'data-permission-readonly' : '' ?>
                                                        value="<?= (int)$permission->id ?>"
-                                                       aria-label="<?= h($permission->code) ?>" <?= ($scopes[$permission->id] ?? 'none') === 'all' ? 'checked' : '' ?> <?= !$permission->is_enabled ? 'disabled' : '' ?>>
+                                                       aria-label="<?= h($permission->code) ?>" <?= ($scopes[$permission->id] ?? 'none') === 'all' ? 'checked' : '' ?> <?= !$canManage || !$permission->is_enabled ? 'disabled' : '' ?>>
                                             </div>
                                         </td>
                                     </tr>
@@ -113,10 +121,11 @@ $isAdmin = $role->code === 'admin';
         <p><?= __('No permissions have been registered yet') ?></p>
     <?php } ?>
 
-    <?= $this->Form->hidden('complete', ['value' => '1']) ?>
-
-    <div class="text-end mt-3">
-        <?= $this->Form->button(__('Save'), ['class' => 'btn btn-primary']) ?>
-    </div>
-    <?= $this->Form->end() ?>
+    <?php if ($canManage) { ?>
+        <?= $this->Form->hidden('complete', ['value' => '1']) ?>
+        <div class="text-end mt-3">
+            <?= $this->Form->button(__('Save'), ['class' => 'btn btn-primary']) ?>
+        </div>
+        <?= $this->Form->end() ?>
+    <?php } ?>
 <?php } ?>

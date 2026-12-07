@@ -16,6 +16,9 @@ class Section extends Entity
 
     protected array $_accessible = [
         'parent_id' => true,
+        'locale' => true,
+        'page_type' => true,
+        'translation_parent_id' => true,
         'layout_id' => true,
         'name' => true,
         'slug' => true,

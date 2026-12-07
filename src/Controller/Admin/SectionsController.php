@@ -3,9 +3,13 @@ declare(strict_types=1);
 
 namespace CakeStart\Controller\Admin;
 
+use Cake\Core\Configure;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Log\Log;
+use Cake\ORM\Exception\PersistenceFailedException;
+use CakeStart\Service\LocalizationService;
 use CakeStart\Service\Permission\PermissionService;
+use CakeStart\Service\SectionCopyService;
 
 class SectionsController extends AppController
 {
@@ -30,10 +34,19 @@ class SectionsController extends AppController
         ];
     }
 
+    private function settingsFields(): array
+    {
+        $fields = self::SETTINGS_FIELDS;
+        if (Configure::read('CakeStart.Localization.enabled', false)) {
+            $fields = array_merge($fields, ['locale', 'page_type', 'translation_parent_id']);
+        }
+        return $fields;
+    }
+
     private function editableFields(array $permissions, string $tab): array
     {
         if ($tab === 'seo') return $permissions['canEditSeo'] ? self::SEO_FIELDS : [];
-        $fields = $permissions['canEditSection'] ? self::SETTINGS_FIELDS : [];
+        $fields = $permissions['canEditSection'] ? $this->settingsFields() : [];
         if ($permissions['canEditContent']) $fields[] = 'content';
         return $fields;
     }
@@ -42,19 +55,50 @@ class SectionsController extends AppController
     {
         $table = $this->fetchTable('CakeStart.Sections');
         $workspace = $this->loadComponent('CakeStart.SectionWorkspace');
-        $allSections = $workspace->sections();
 
         $requestedId = $this->request->getQuery('section_id', $this->request->getQuery('selected'));
         $selectedId = filter_var($requestedId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $tab = $this->request->getQuery('tab', 'settings');
         if (!in_array($tab, ['settings', 'collection', 'cells', 'seo'], true)) $tab = 'settings';
 
-        if (!$selectedId && $allSections) {
-            $first = reset($allSections);
-            return $this->redirect(['action' => 'index', '?' => ['section_id' => $first->id, 'tab' => $tab]]);
+        if ($this->request->getQuery('tree_parent') !== null) {
+            $this->request->allowMethod(['get', 'head']);
+            $parentId = filter_var($this->request->getQuery('tree_parent'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (!$parentId || !$table->exists(['id' => $parentId])) {
+                throw new \Cake\Http\Exception\NotFoundException(__('Section not found'));
+            }
+            $selectedSection = $selectedId ? $table->find()->select(['id'])->where(['id' => $selectedId])->first() : null;
+            $this->set($workspace->treeData($selectedSection, $tab, $parentId) + compact('parentId'));
+            $this->viewBuilder()->disableAutoLayout();
+            return $this->render('/element/admin/section_tree');
         }
 
-        $selectedSection = $selectedId ? ($allSections[$selectedId] ?? null) : null;
+        if ($this->request->getQuery('parent_options') === '1') {
+            $this->request->allowMethod(['get', 'head']);
+            if (!$this->editPermissions()['canEditSection']) {
+                throw new ForbiddenException();
+            }
+            if ($selectedId && !$table->exists(['id' => $selectedId])) {
+                throw new \Cake\Http\Exception\NotFoundException(__('Section not found'));
+            }
+            $options = [];
+            foreach ($this->getSectionOptions($selectedId) as $id => $label) {
+                $options[] = ['id' => $id, 'label' => $label];
+            }
+            return $this->response->withType('application/json')->withStringBody(
+                json_encode($options, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)
+            );
+        }
+
+        if (!$selectedId) {
+            $first = $table->find()->select(['id'])->where(['parent_id IS' => null])
+                ->orderBy(['priority' => 'ASC', 'id' => 'ASC'])->first();
+            if ($first) {
+                return $this->redirect(['action' => 'index', '?' => ['section_id' => $first->id, 'tab' => $tab]]);
+            }
+        }
+
+        $selectedSection = $selectedId ? $table->find()->where(['id' => $selectedId])->first() : null;
         if ($selectedId && !$selectedSection) {
             throw new \Cake\Http\Exception\NotFoundException(__('Section not found'));
         }
@@ -70,20 +114,6 @@ class SectionsController extends AppController
             throw new \Cake\Http\Exception\ForbiddenException();
         }
 
-        $parentSections = $selectedSection ? $this->getSectionOptions($selectedId) : [];
-        // Exclude descendants of the selected section from the list of allowed parents.
-        foreach ($parentSections as $parentCandidateId => $_label) {
-            $cursor = (int)$parentCandidateId;
-            $seen = [];
-            while ($cursor && !isset($seen[$cursor])) {
-                if ($cursor === $selectedId) {
-                    unset($parentSections[$parentCandidateId]);
-                    break;
-                }
-                $seen[$cursor] = true;
-                $cursor = (int)($allSections[$cursor]->parent_id ?? 0);
-            }
-        }
         $layouts = $this->getLayoutOptions();
         $permissions = $this->editPermissions();
 
@@ -97,20 +127,7 @@ class SectionsController extends AppController
 
             $selectedSection = $table->patchEntity($selectedSection, array_intersect_key($this->request->getData(), array_flip($fields)), ['fields' => $fields]);
 
-            // Prevent moving a section under itself or one of its descendants.
-            if ($tab === 'settings' && $selectedSection->parent_id !== null) {
-                $parentId = (int)$selectedSection->parent_id;
-                $visited = [];
-                while ($parentId && !isset($visited[$parentId])) {
-                    if ($parentId === $selectedId) {
-                        $selectedSection->setError('parent_id', [__('A section cannot be its own parent')]);
-                        break;
-                    }
-                    $visited[$parentId] = true;
-                    $parentId = (int)($allSections[$parentId]->parent_id ?? 0);
-                }
-            }
-
+            // SectionsTable validates the complete parent chain on save.
             if (!$selectedSection->hasErrors() && $table->save($selectedSection)) {
                 $this->Flash->success(__('The section has been saved'));
                 return $this->redirect(['action' => 'index', '?' => ['section_id' => $selectedId, 'tab' => $tab]]);
@@ -124,7 +141,19 @@ class SectionsController extends AppController
                 ->orderBy(['priority' => 'ASC', 'id' => 'ASC'])->all()->toArray()
             : [];
 
-        $this->set($workspace->data($allSections, $selectedSection, $tab) + $permissions + compact('parentSections', 'layouts', 'cells'));
+        $parentSections = [];
+        if ($selectedSection && $selectedSection->parent_id !== null) {
+            $parent = $table->find()->select(['id', 'name'])->where(['id' => $selectedSection->parent_id])->first();
+            if ($parent) {
+                $parentSections[$parent->id] = $parent->name;
+            }
+        }
+        $effectiveLocale = null;
+        if ($selectedSection && $tab === 'settings' && !$selectedSection->hasErrors()
+            && Configure::read('CakeStart.Localization.enabled', false)) {
+            $effectiveLocale = (new LocalizationService($table))->localeFor($selectedSection);
+        }
+        $this->set($workspace->treeData($selectedSection, $tab) + $permissions + compact('parentSections', 'layouts', 'cells', 'effectiveLocale'));
     }
 
     public function add()
@@ -161,7 +190,7 @@ class SectionsController extends AppController
         }
 
         if ($this->request->is('post')) {
-            $fields = self::SETTINGS_FIELDS;
+            $fields = $this->settingsFields();
             if ($permissions['canEditContent']) $fields[] = 'content';
             if ($permissions['canEditSeo']) $fields = array_merge($fields, self::SEO_FIELDS);
             $section = $sections->patchEntity($section, array_intersect_key($this->request->getData(), array_flip($fields)), ['fields' => $fields]);
@@ -177,6 +206,80 @@ class SectionsController extends AppController
         $parentSections = $this->getSectionOptions();
         $this->set($permissions + compact('section', 'layouts', 'parentSections'));
         $this->render('action');
+    }
+
+    public function copy(int $id)
+    {
+        $this->request->allowMethod(['get', 'head', 'post']);
+        $permissions = $this->editPermissions();
+        $workspace = $this->SectionWorkspace;
+        if (!$workspace->canRoute(['action' => 'add']) || !$permissions['canEditContent']
+            || !$permissions['canEditSeo'] || !$workspace->canRoute(['controller' => 'SectionCells', 'action' => 'add'])) {
+            throw new ForbiddenException();
+        }
+
+        $sections = $this->fetchTable('CakeStart.Sections');
+        $source = $sections->get($id);
+        $parentId = $source->parent_id;
+        $name = mb_substr($source->name, 0, 248) . ' (copy)';
+        $slug = substr($source->slug, 0, 250) . '-copy';
+        $includeChildren = false;
+        $translationLocale = '';
+        $translationLocales = [];
+        if (Configure::read('CakeStart.Localization.enabled', false)) {
+            $translationLocales = (array)Configure::read('CakeStart.Localization.locales', []);
+            $defaultLocale = (string)Configure::read('CakeStart.Localization.defaultLocale', 'en');
+            $translationLocales[$defaultLocale] ??= $defaultLocale;
+            $sourceLocale = (new LocalizationService($sections))->localeFor($source);
+            unset($translationLocales[$sourceLocale]);
+        }
+        $error = null;
+
+        if ($this->request->is('post')) {
+            $data = $this->request->getData();
+            $parent = $data['parent_id'] ?? '';
+            $parentId = $parent === '' || $parent === null ? null : (
+                (is_int($parent) || is_string($parent))
+                    ? filter_var($parent, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                    : false
+            );
+            $name = is_string($data['name'] ?? null) ? trim($data['name']) : '';
+            $slug = is_string($data['slug'] ?? null) ? trim($data['slug']) : '';
+            $includeChildren = in_array($data['include_children'] ?? null, [1, '1'], true);
+            $translationLocale = $data['translation_locale'] ?? '';
+            if (!is_string($translationLocale) || ($translationLocale !== '' && !array_key_exists($translationLocale, $translationLocales))) {
+                $translationLocale = '';
+                $error = __('Select a configured translation language.');
+            }
+
+            if ($error === null && ($parentId === false || $name === '' || mb_strlen($name) > 255
+                || strlen($slug) > 255 || !preg_match('/^[a-z0-9-]+$/D', $slug))) {
+                $error = __('Select a valid parent, name and slug.');
+            }
+            if ($error === null) {
+                try {
+                    $service = new SectionCopyService($sections, $this->fetchTable('CakeStart.SectionCells'));
+                    $copy = $service->copy($id, $parentId, $name, $slug, $includeChildren, $translationLocale ?: null);
+                } catch (\DomainException $exception) {
+                    $error = $exception->getMessage();
+                } catch (PersistenceFailedException $exception) {
+                    Log::warning('Section copy failed validation for source ' . $id);
+                    $error = __('The copy could not be saved. Check the URL and source section settings.');
+                } catch (\Throwable $exception) {
+                    Log::error($exception->getMessage());
+                    $error = __('Could not confirm the section copy. Check the tree before trying again.');
+                }
+                if ($error === null) {
+                    $this->Flash->success(__('The section has been copied'));
+
+                    return $this->Modal->success(['action' => 'index', '?' => ['section_id' => $copy->id, 'tab' => 'settings']]);
+                }
+            }
+            $this->Modal->invalid();
+        }
+
+        $parentSections = $this->getSectionOptions($id);
+        $this->set(compact('source', 'parentId', 'parentSections', 'name', 'slug', 'includeChildren', 'translationLocale', 'translationLocales', 'error'));
     }
 
     public function edit(int $id)
@@ -265,6 +368,9 @@ class SectionsController extends AppController
     public function treePriority()
     {
         $this->request->allowMethod(['post']);
+        if ($this->request->getData('tree_move') !== null) {
+            return $this->saveTreeMove();
+        }
         $raw = $this->request->getData('tree');
         $rows = is_string($raw) ? json_decode($raw, true) : null;
         if (!is_array($rows) || !$rows) return $this->response->withStatus(422);
@@ -315,6 +421,96 @@ class SectionsController extends AppController
         return $this->response->withStatus(204);
     }
 
+    /** Persist only the two complete sibling lists affected by a drag operation. */
+    private function saveTreeMove(): \Cake\Http\Response
+    {
+        $raw = $this->request->getData('tree_move');
+        $move = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($move) || !isset($move['id'], $move['from_order'], $move['to_order'])
+            || !is_int($move['id']) || $move['id'] < 1
+            || !array_key_exists('from_parent_id', $move) || !array_key_exists('to_parent_id', $move)) {
+            return $this->response->withStatus(422);
+        }
+        $id = $move['id'];
+        $from = $move['from_parent_id'];
+        $to = $move['to_parent_id'];
+        foreach ([$from, $to] as $parent) {
+            if ($parent !== null && (!is_int($parent) || $parent < 1)) {
+                return $this->response->withStatus(422);
+            }
+        }
+        foreach ([$move['from_order'], $move['to_order']] as $order) {
+            if (!is_array($order) || !array_is_list($order)) {
+                return $this->response->withStatus(422);
+            }
+            foreach ($order as $itemId) {
+                if (!is_int($itemId) || $itemId < 1) {
+                    return $this->response->withStatus(422);
+                }
+            }
+            if (count($order) !== count(array_unique($order))) {
+                return $this->response->withStatus(422);
+            }
+        }
+        $fromOrder = $move['from_order'];
+        $toOrder = $move['to_order'];
+        if (!in_array($id, $toOrder, true) || ($from === $to && $fromOrder !== $toOrder)
+            || ($from !== $to && array_intersect($fromOrder, $toOrder))) {
+            return $this->response->withStatus(422);
+        }
+
+        $table = $this->fetchTable('CakeStart.Sections');
+        try {
+            $table->getConnection()->transactional(function () use ($table, $id, $from, $to, $fromOrder, $toOrder): void {
+                $siblings = static function (?int $parentId) use ($table): array {
+                    return $table->find()->where($parentId === null ? ['parent_id IS' => null] : ['parent_id' => $parentId])
+                        ->all()->indexBy('id')->toArray();
+                };
+                $source = $siblings($from);
+                $destination = $from === $to ? $source : $siblings($to);
+                if (!isset($source[$id])) {
+                    throw new \RuntimeException('Section tree changed');
+                }
+                $expectedSource = $from === $to ? $fromOrder : [...$fromOrder, $id];
+                $expectedDestination = $from === $to ? $toOrder : array_values(array_filter($toOrder, static fn(int $value): bool => $value !== $id));
+                $matches = static fn(array $items, array $expected): bool => count($items) === count($expected) && !array_diff(array_keys($items), $expected);
+                if (!$matches($source, $expectedSource) || !$matches($destination, $expectedDestination)) {
+                    throw new \RuntimeException('Section tree changed');
+                }
+
+                $section = $source[$id];
+                $section->set('parent_id', $to);
+                $section->set('priority', array_search($id, $toOrder, true));
+                // ORM rules reject missing parents, cycles, duplicate URLs and system moves.
+                $table->saveOrFail($section);
+                $groups = $from === $to ? [[$destination, $toOrder]] : [[$source, $fromOrder], [$destination, $toOrder]];
+                foreach ($groups as [$items, $order]) {
+                    foreach ($order as $priority => $itemId) {
+                        if ($itemId === $id || (int)$items[$itemId]->priority === $priority) {
+                            continue;
+                        }
+                        $items[$itemId]->set('priority', $priority);
+                        $table->saveOrFail($items[$itemId]);
+                    }
+                }
+            });
+        } catch (PersistenceFailedException $exception) {
+            $errors = $exception->getEntity()->getErrors();
+            $message = match (true) {
+                !empty($errors['slug']) => __('A section with this URL already exists in the destination.'),
+                !empty($errors['parent_id']) => __('The selected parent section is not allowed.'),
+                default => __('Could not save section order'),
+            };
+            return $this->response->withStatus(422)->withType('application/json')->withStringBody(
+                json_encode(['message' => $message], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)
+            );
+        } catch (\Throwable $exception) {
+            Log::error($exception->getMessage());
+            return $this->response->withStatus(422);
+        }
+        return $this->response->withStatus(204);
+    }
+
     private function getLayoutOptions(): array
     {
         $items = $this->fetchTable('CakeStart.Layouts')->find()
@@ -328,7 +524,7 @@ class SectionsController extends AppController
 
     private function getSectionOptions(?int $excludeId = null): array
     {
-        $query = $this->fetchTable('CakeStart.Sections')->find()->orderBy(['priority' => 'ASC', 'id' => 'ASC']);
+        $query = $this->fetchTable('CakeStart.Sections')->find()->select(['id', 'parent_id', 'name'])->orderBy(['priority' => 'ASC', 'id' => 'ASC']);
         if ($excludeId) $query->where(['id !=' => $excludeId]);
         return $this->treeOptions($query->all()->toArray());
     }
@@ -337,9 +533,15 @@ class SectionsController extends AppController
     {
         $result = [];
 
-        $walk = function (?int $parentId = null, int $level = 0) use (&$walk, &$result, $items) {
-            foreach ($items as $item) {
-                if ($item->parent_id !== $parentId) continue;
+        $children = [];
+        foreach ($items as $item) {
+            $children[$item->parent_id ?? 0][] = $item;
+        }
+        $walk = function (?int $parentId = null, int $level = 0) use (&$walk, &$result, $children) {
+            foreach ($children[$parentId ?? 0] ?? [] as $item) {
+                if (isset($result[$item->id])) {
+                    continue;
+                }
                 $result[$item->id] = str_repeat('— ', $level) . $item->name;
                 $walk($item->id, $level + 1);
             }

@@ -20,6 +20,16 @@ class CakeStartInitialSeed extends BaseSeed
         foreach ($routes as $controller => $actions) {
             foreach ($actions as $action) $this->addPermission("{$controller}.{$action}", 'url');
         }
+        foreach ([
+            'sections.copy' => 'Copy sections and branches',
+            'users.index' => 'View users',
+            'users.permissions' => 'View user permissions',
+            'roles.index' => 'View roles',
+            'roles.view' => 'View role permissions',
+            'permissions.index' => 'View permission catalog',
+        ] as $code => $description) {
+            $this->addPermission($code, 'url', $description);
+        }
         $this->addPermission('sections.editcontent', 'ui', 'Edit section content');
         $this->addPermission('sections.editseo', 'ui', 'Edit section SEO');
 
@@ -70,11 +80,11 @@ class CakeStartInitialSeed extends BaseSeed
     {
         $flag = (int)$isPublic;
         $this->execute(
-            "INSERT INTO cs_sections (layout_id, slug, name, title, content, is_enabled, is_in_menu, is_indexable, is_in_sitemap, priority, created, modified)
+            "INSERT INTO cs_sections (layout_id, slug, name, title, content, page_type, is_enabled, is_in_menu, is_indexable, is_in_sitemap, priority, created, modified)
              SELECT (SELECT MIN(id) FROM cs_layouts WHERE parent_id IS NULL AND template = 'default'),
-                 ?, ?, ?, ?, 1, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                 ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
              WHERE NOT EXISTS (SELECT 1 FROM cs_sections WHERE parent_id IS NULL AND slug = ?)",
-            [$slug, $name, $title, $content, $flag, $flag, $flag, $priority, $slug]
+            [$slug, $name, $title, $content, $slug, $flag, $flag, $flag, $priority, $slug]
         );
     }
 }

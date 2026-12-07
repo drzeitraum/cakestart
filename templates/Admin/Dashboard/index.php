@@ -5,6 +5,12 @@
 </div>
 <hr>
 
+<?php if ($notice = \Cake\Core\Configure::read('CakeStart.Dashboard.notice')) { ?>
+    <div class="alert alert-info">
+        <?= h($notice) ?>
+    </div>
+<?php } ?>
+
 <?php if ($statistics) { ?>
     <div class="row g-3 mb-4">
         <?php foreach ($statistics as $item) { ?>

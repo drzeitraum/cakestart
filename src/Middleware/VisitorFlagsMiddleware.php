@@ -12,6 +12,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use CakeStart\Utility\VisitorFlagSigner;
+use CakeStart\Utility\PublicUrl;
 
 class VisitorFlagsMiddleware implements MiddlewareInterface
 {
@@ -42,7 +43,7 @@ class VisitorFlagsMiddleware implements MiddlewareInterface
             ]);
 
             unset($query[$param]);
-            $url = $request->getUri()->getPath() ?: '/';
+            $url = PublicUrl::path($request->getUri()->getPath(), (string)$request->getAttribute('base', ''));
             if ($query) $url .= '?' . http_build_query($query);
 
             return (new Response())->withStatus(302)->withHeader('Location', $url)

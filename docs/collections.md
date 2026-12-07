@@ -106,6 +106,8 @@ $path = $this->Collection->url($product, false);
 
 Load `CakeStart.Collection` in a custom View. In backend code use `$this->fetchTable('CakeStart.Sections')->itemUrl($product)`. The helper returns null if the entity or its Section cannot be published, including slug conflicts. Absolute URLs require a site origin.
 
+A child Section reserves its URL segment even when disabled. A matching collection URL returns 404 while the child is disabled; `itemUrl()` returns null and Sitemap omits the conflicting item. Use a distinct slug or a suffix such as `.html` to avoid the collision. This applies with or without localization.
+
 ## Editing and moving records
 
 Changing a Section's controller retains old records as an inactive Collection. Existing records can be edited/deleted, but add, toggle and sort require the active Collection. `$collectionActive` is available in views.

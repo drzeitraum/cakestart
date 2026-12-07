@@ -25,6 +25,7 @@ return [
     ],
 
     'Dashboard' => [
+        'notice' => null,
         'widgets' => [
             'statistics' => ['enabled' => true],
             'system' => ['enabled' => true],
@@ -32,9 +33,21 @@ return [
         ],
     ],
 
+    'SectionCache' => [
+        'enabled' => true,
+        'ttl' => 86400, // Seconds; automatic invalidation does not depend on TTL.
+    ],
+
+    'Localization' => [
+        'enabled' => false,
+        'defaultLocale' => 'en',
+        'locales' => [],
+    ],
+
     'Sitemap' => [
         'changefreq' => 'monthly',
         'priority' => '0.5',
+        'providers' => [],
     ],
 
     'Debug' => [

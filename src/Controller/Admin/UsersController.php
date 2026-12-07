@@ -22,7 +22,12 @@ class UsersController extends AppController
 
     public function index()
     {
-        $users = $this->paginate($this->fetchTable('CakeStart.Users')->find()->contain(['Roles'])->orderBy(['Users.id' => 'ASC']));
+        $users = $this->paginate($this->fetchTable('CakeStart.Users')->find()
+            ->select(['Users.id', 'Users.username', 'Users.role_id', 'Users.is_enabled'])
+            ->contain(['Roles' => [
+                'fields' => ['Roles.id', 'Roles.name', 'Roles.code', 'Roles.is_enabled'],
+            ]])
+            ->orderBy(['Users.id' => 'ASC']));
         $this->set(compact('users'));
     }
 
@@ -121,7 +126,13 @@ class UsersController extends AppController
     public function permissions(int $id)
     {
         $users = $this->fetchTable('CakeStart.Users');
-        $user = $users->get($id, contain: ['Roles']);
+        $user = $users->find()
+            ->select(['Users.id', 'Users.username', 'Users.role_id', 'Users.is_enabled'])
+            ->contain(['Roles' => [
+                'fields' => ['Roles.id', 'Roles.name', 'Roles.code', 'Roles.is_enabled'],
+            ]])
+            ->where(['Users.id' => $id])
+            ->firstOrFail();
         $permissions = $this->fetchTable('CakeStart.Permissions')->find()->orderBy(['code' => 'ASC'])->all()->toList();
         $isAdmin = $user->role?->code === PermissionService::ADMIN_ROLE;
         $db = $users->getConnection();

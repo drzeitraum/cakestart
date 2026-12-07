@@ -83,7 +83,7 @@ namespace {
         }
     }
 
-    class SmokeSectionTable extends Table
+    class SmokeSectionTable extends SectionsTable
     {
         public function __construct(private array $rows)
         {
@@ -121,6 +121,7 @@ namespace {
         'id' => $id, 'slug' => $slug, 'parent_id' => null, 'name' => $slug,
         'controller' => 'SectionRouteSmoke', 'prefix' => null, 'action' => null,
         'item_suffix' => $suffix, 'is_enabled' => true, 'is_in_menu' => true, 'is_indexable' => true,
+        'locale' => null, 'page_type' => 'regular', 'translation_parent_id' => null,
     ];
     $router->rows = [$row(1, '0'), $row(2, 'catalog', '.html'), $row(3, 'plain')];
     foreach (['0/' => 'index', 'catalog/0.html' => '0', 'plain/0' => '0'] as $path => $expected) {

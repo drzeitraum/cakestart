@@ -16,13 +16,17 @@ CakeStart ist ein schlankes CMS-Plugin für CakePHP 5.4. Es stellt wiederverwend
 
 ## Schnellstart
 
+Die aktuelle öffentliche Version ist `1.0.0-RC1` (Vorabversion). Geben Sie die Version bei der Composer-Installation ausdrücklich an.
+
 ### Demo ausprobieren
 
 Eine leere MySQL-Datenbank vorbereiten und `webroot/` der neuen Anwendung als Document Root des Webservers konfigurieren.
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo
+composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 ```
+
+Lassen Sie `--no-dev` weg, wenn Sie Entwicklungswerkzeuge benötigen.
 
 Die interaktive Einrichtung konfiguriert die Datenbank und legt einen Administrator an. Die Demo enthält einen Produktkatalog und Nachrichtenbeispiele.
 
@@ -31,34 +35,37 @@ Die interaktive Einrichtung konfiguriert die Datenbank und legt einen Administra
 In einer konfigurierten CakePHP-Anwendung ab 5.4.5 (5.4-Zweig) mit PHP ab 8.2 und MySQL:
 
 ```sh
-composer require drzeitraum/cakestart
+composer require drzeitraum/cakestart:1.0.0-RC1
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
 
-Bei eigenen Anwendungsrouten `--routes` weglassen. Beide Installationswege sind unter [Installation](docs/installation.md) beschrieben. Für die Arbeit am Plugin siehe [Development](docs/development.md).
+CakeStart benötigt weder DebugKit noch andere reine Entwicklungsabhängigkeiten. Hinweise zur produktiven Installation und Fehlerbehebung finden Sie unter [Installation](docs/de/installation.md).
+
+Bei eigenen Anwendungsrouten `--routes` weglassen. Beide Installationswege sind unter [Installation](docs/de/installation.md) beschrieben. Für die Arbeit am Plugin siehe [Entwicklung](docs/de/development.md).
 
 ## Entwickler-API
 
 Eine Collection besteht aus anwendungseigenen Datensätzen, die über `section_id` einer Section zugeordnet sind. Zur Integration in die Administration dient `SectionCollectionInterface`; `COLLECTION_TABLE` wird für Zählungen und kaskadierendes Löschen deklariert. Der Kern bereitet den Section-Kontext und die Oberfläche im Controller-Lebenszyklus vor. Anwendungsabfragen bleiben explizit.
 
-[Collections and developer API](docs/collections.md) enthält ein minimales Listenbeispiel, URL-Helper, Filter und CRUD mit begrenztem Section-Kontext. Products und News im separaten Demo-Projekt dienen als Referenzimplementierungen.
+[Collections und Entwickler-API](docs/de/collections.md) enthält ein minimales Listenbeispiel, URL-Helper, Filter und CRUD mit begrenztem Section-Kontext. Products und News im separaten Demo-Projekt dienen als Referenzimplementierungen.
 
 ## Dokumentation
 
-Die maßgebliche technische Dokumentation ist auf Englisch verfasst.
+Die englische Dokumentation ist das Original. Hier finden Sie die deutsche Übersetzung.
 
-- [Installation](docs/installation.md) · [Configuration](docs/configuration.md)
-- [Architecture](docs/architecture.md) · [Database](docs/database.md)
-- [Sections](docs/sections.md) · [Routing](docs/routing.md) · [Layouts](docs/layouts.md) · [Cells](docs/cells.md)
-- [Admin](docs/admin.md) · [Collections](docs/collections.md) · [Development](docs/development.md)
-- [Authentication](docs/authentication.md) · [Permissions](docs/permissions.md) · [Security](docs/security.md)
-- [SEO and Sitemap](docs/seo.md) · [Demo](docs/demo.md)
-- [Compatibility and scope](docs/current_state.md)
+- [PHP-Entwickler-API](docs/de/api.md) (RC3-Entwicklungsstand)
+- [Installation](docs/de/installation.md) · [Konfiguration](docs/de/configuration.md)
+- [Architektur](docs/de/architecture.md) · [Datenbank](docs/de/database.md)
+- [Sections](docs/de/sections.md) · [Routing](docs/de/routing.md) · [Layouts](docs/de/layouts.md) · [Cells](docs/de/cells.md)
+- [Admin](docs/de/admin.md) · [Collections](docs/de/collections.md) · [Entwicklung](docs/de/development.md)
+- [Authentifizierung](docs/de/authentication.md) · [Berechtigungen](docs/de/permissions.md) · [Sicherheit](docs/de/security.md)
+- [SEO und Sitemap](docs/de/seo.md) · [Demo](docs/de/demo.md)
+- [Kompatibilität und Funktionsumfang](docs/de/current_state.md)
 
 ## Projekt
 
-- Dokumentationswebsite: https://cakestart.dev/ (in Entwicklung)
+- Dokumentationswebsite: https://cakestart.dev/
 - Live-Demo: https://demo.cakestart.dev/
 - Kern: https://github.com/drzeitraum/cakestart
 - Demo-Quellcode: https://github.com/drzeitraum/cakestart-demo

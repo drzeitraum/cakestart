@@ -16,13 +16,17 @@ CakeStart は CakePHP 5.4 向けの軽量 CMS プラグインです。既存の 
 
 ## クイックスタート
 
+現在の公開リリースは `1.0.0-RC1`（プレリリース）です。Composer でインストールする際はバージョンを明示してください。
+
 ### デモサイトを試す
 
 空の MySQL データベースを用意し、新しいアプリケーションの `webroot/` を Web サーバーのドキュメントルートに設定します。
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo
+composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 ```
+
+開発用ツールが必要な場合は `--no-dev` を省略してください。
 
 対話式のセットアップでデータベースと管理者を設定します。デモには商品カタログとニュースのサンプルが含まれます。
 
@@ -31,34 +35,37 @@ composer create-project drzeitraum/cakestart-demo my-demo
 PHP 8.2 以上と MySQL を使用する設定済みの CakePHP 5.4.5 以上（5.4 系）のアプリケーションで実行します。
 
 ```sh
-composer require drzeitraum/cakestart
+composer require drzeitraum/cakestart:1.0.0-RC1
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
 
-独自のルートがある場合は `--routes` を省略してください。両方のインストール方法は [Installation](docs/installation.md)、プラグインの開発は [Development](docs/development.md) を参照してください。
+CakeStart は DebugKit などの開発専用パッケージを必要としません。本番環境へのインストールとトラブルシューティングについては [インストール](docs/ja/installation.md) を参照してください。
+
+独自のルートがある場合は `--routes` を省略してください。両方のインストール方法は [インストール](docs/ja/installation.md)、プラグインの開発は [開発](docs/ja/development.md) を参照してください。
 
 ## 開発者向け API
 
 Collection は `section_id` で Section に関連付けられる、アプリケーション独自のデータです。管理画面との統合には `SectionCollectionInterface` を実装し、件数取得とカスケード削除のため `COLLECTION_TABLE` を宣言します。コアはコントローラーのライフサイクルを通じて Section コンテキストと画面を準備します。アプリケーション側のクエリは明示的に記述します。
 
-[Collections and developer API](docs/collections.md) には最小構成の一覧実装、URL ヘルパー、フィルター、スコープ付き CRUD の例があります。別のデモプロジェクトには Products と News の実装例があります。
+[Collections と開発者向け API](docs/ja/collections.md) には最小構成の一覧実装、URL ヘルパー、フィルター、スコープ付き CRUD の例があります。別のデモプロジェクトには Products と News の実装例があります。
 
 ## ドキュメント
 
-技術ドキュメントの原本は英語です。
+技術ドキュメントの原本は英語です。以下は日本語訳です。
 
-- [Installation](docs/installation.md) · [Configuration](docs/configuration.md)
-- [Architecture](docs/architecture.md) · [Database](docs/database.md)
-- [Sections](docs/sections.md) · [Routing](docs/routing.md) · [Layouts](docs/layouts.md) · [Cells](docs/cells.md)
-- [Admin](docs/admin.md) · [Collections](docs/collections.md) · [Development](docs/development.md)
-- [Authentication](docs/authentication.md) · [Permissions](docs/permissions.md) · [Security](docs/security.md)
-- [SEO and Sitemap](docs/seo.md) · [Demo](docs/demo.md)
-- [Compatibility and scope](docs/current_state.md)
+- [PHP 開発者 API](docs/ja/api.md)（RC3 開発版）
+- [インストール](docs/ja/installation.md) · [設定](docs/ja/configuration.md)
+- [アーキテクチャ](docs/ja/architecture.md) · [データベース](docs/ja/database.md)
+- [Sections](docs/ja/sections.md) · [ルーティング](docs/ja/routing.md) · [Layouts](docs/ja/layouts.md) · [Cells](docs/ja/cells.md)
+- [管理画面](docs/ja/admin.md) · [Collections](docs/ja/collections.md) · [開発](docs/ja/development.md)
+- [認証](docs/ja/authentication.md) · [権限](docs/ja/permissions.md) · [セキュリティ](docs/ja/security.md)
+- [SEO とサイトマップ](docs/ja/seo.md) · [デモ](docs/ja/demo.md)
+- [互換性と対応範囲](docs/ja/current_state.md)
 
 ## プロジェクト
 
-- ドキュメントサイト：https://cakestart.dev/ （開発中）
+- ドキュメントサイト：https://cakestart.dev/
 - ライブデモ：https://demo.cakestart.dev/
 - コア：https://github.com/drzeitraum/cakestart
 - デモのソースコード：https://github.com/drzeitraum/cakestart-demo

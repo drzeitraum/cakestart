@@ -10,6 +10,9 @@ namespace CakeStart\Controller;
 
 use Cake\Controller\ComponentRegistry;
 use Cake\Controller\ControllerFactory;
+use Cake\Controller\Exception\InvalidParameterException;
+use Closure;
+use ReflectionFunction;
 use Cake\Http\ServerRequest;
 use Cake\Routing\Router;
 use Psr\Http\Message\ResponseInterface;
@@ -47,7 +50,7 @@ class SectionControllerFactory extends ControllerFactory
             } else {
                 $controller = $this->create($request);
             }
-            $controller->viewBuilder()->disableAutoLayout();
+            $controller->viewBuilder()->disableAutoLayout()->addHelper('CakeStart.CakeStart');
             $this->standalone = true;
             $this->fragment = null;
             $response = $this->invoke($controller);
@@ -74,6 +77,19 @@ class SectionControllerFactory extends ControllerFactory
                 Router::setRequest($routerRequest);
             }
         }
+    }
+
+    protected function getActionArgs(Closure $action, array $passedParams): array
+    {
+        $args = parent::getActionArgs($action, $passedParams);
+        $signature = new ReflectionFunction($action);
+
+        // CakePHP appends unused positional arguments; PHP silently accepts them.
+        if (!$signature->isVariadic() && count($args) > $signature->getNumberOfParameters()) {
+            throw new InvalidParameterException('Unexpected Section action arguments.');
+        }
+
+        return $args;
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface

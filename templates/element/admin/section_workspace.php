@@ -3,48 +3,7 @@ $this->assign('title', __('Sections'));
 $sectionRoute = ['plugin' => 'CakeStart', 'prefix' => 'Admin', 'controller' => 'Sections'];
 $canAddSection = $this->Permission->canRoute($sectionRoute + ['action' => 'add']);
 $canSortSections = $this->Permission->canRoute($sectionRoute + ['action' => 'treePriority']);
-
-$renderTree = function (int $parentId = 0, int $level = 0) use (&$renderTree, $treeChildren, $expandedIds, $selectedId, $tab, $cellCounts, $collectionCounts, $inactiveCollections, $canViewCells, $sectionRoute, $canSortSections) {
-    ?>
-    <ul class="list-unstyled mb-0<?= $level > 0 ? ' ps-3 mt-1' : '' ?>" <?= $level > 0 ? 'data-cs-sort-children' : '' ?>>
-        <?php foreach ($treeChildren[$parentId] ?? [] as $node) { ?>
-            <?php
-            $id = (int)$node->id;
-            $hasChildren = !empty($treeChildren[$id]);
-            $expanded = $level === 0 || isset($expandedIds[$id]);
-            $active = $selectedId === $id;
-            $url = $this->Url->build($sectionRoute + ['action' => 'index', '?' => ['section_id' => $id, 'tab' => str_starts_with($tab, 'collection:') ? 'collection' : $tab]]);
-            ?>
-            <li class="cs-tree-item mb-1" data-id="<?= $id ?>"<?= $node->isSystem() ? ' data-cs-root-only' : '' ?>>
-                <div class="cs-tree-row d-flex align-items-center gap-1<?= $active ? ' cs-tree-row--active' : '' ?>">
-                    <?php if ($canSortSections) { ?>
-                        <span class="cs-tree-grip" data-cs-sort-handle draggable="true"
-                              title="<?= h(__('Drag to change position or parent')) ?>"
-                              aria-label="<?= h(__('Drag section')) ?>"><?= $this->Icon->svg('move') ?></span>
-                    <?php } ?>
-                    <button type="button" class="btn btn-sm cs-tree-toggle<?= !$hasChildren ? ' invisible' : '' ?>"
-                            data-bs-toggle="collapse" data-bs-target="#cs-tree-<?= $id ?>"
-                            aria-expanded="<?= $hasChildren && $expanded ? 'true' : 'false' ?>"
-                            aria-controls="cs-tree-<?= $id ?>" aria-label="<?= h(__('Toggle subsections')) ?>"></button>
-                    <a href="<?= $url ?>"
-                       class="cs-tree-link d-flex align-items-center justify-content-between gap-2 flex-grow-1 text-decoration-none text-body<?= !$node->is_enabled ? ' opacity-50' : '' ?>"
-                        <?= $active ? 'aria-current="page"' : '' ?> title="<?= h($node->name) ?>">
-                        <span class="text-truncate"><span class="small text-muted me-1" title="<?= h(__('Section ID')) ?>"><?= $id ?></span><?= h($node->name) ?></span>
-                        <?php if (isset($collectionCounts[$id]) || !empty($cellCounts[$id])) { ?>
-                            <span class="small ms-2 flex-shrink-0<?= isset($inactiveCollections[$id]) ? ' text-warning' : ' opacity-75' ?>" title="<?= h(__('Collection records / Cells')) ?>"><?= $collectionCounts[$id] ?? '—' ?> / <?= $canViewCells ? (int)($cellCounts[$id] ?? 0) : '—' ?></span>
-                        <?php } ?>
-                    </a>
-                </div>
-                <div class="cs-tree-branch collapse<?= $hasChildren && $expanded ? ' show' : '' ?>" id="cs-tree-<?= $id ?>">
-                    <?php $renderTree($id, $level + 1); ?>
-                </div>
-            </li>
-        <?php } ?>
-    </ul>
-    <?php
-};
 ?>
-
 
 <div class="border-bottom pb-3 mb-4">
     <h1 class="mb-0"><?= __('Sections') ?></h1>
@@ -62,8 +21,8 @@ $renderTree = function (int $parentId = 0, int $level = 0) use (&$renderTree, $t
                 <?php } ?>
             </div>
             <?php if ($treeChildren) { ?>
-                <div<?= $canSortSections ? ' data-cs-sortable="tree" data-action="' . h($this->Url->build($sectionRoute + ['action' => 'treePriority'])) . '" data-error="' . h(__('Could not save section order')) . '"' : '' ?>>
-                    <?php $renderTree(); ?>
+                <div data-cs-section-tree data-error-load="<?= h(__('Could not load subsections')) ?>"<?= $canSortSections ? ' data-cs-sortable="tree" data-action="' . h($this->Url->build($sectionRoute + ['action' => 'treePriority'])) . '" data-error="' . h(__('Could not save section order')) . '"' : '' ?>>
+                    <?= $this->element('CakeStart.admin/section_tree', ['parentId' => 0]) ?>
                 </div>
             <?php } else { ?>
                 <p class="text-muted mb-0"><?= __('No sections') ?></p>
@@ -90,13 +49,22 @@ $renderTree = function (int $parentId = 0, int $level = 0) use (&$renderTree, $t
                     <?php
                     $canToggleSection = !$selectedSection->isSystem() && $this->Permission->canRoute($sectionRoute + ['action' => 'toggle']);
                     $canDeleteSection = !$selectedSection->isSystem() && $this->Permission->canRoute($sectionRoute + ['action' => 'delete']);
+                    $canCopySection = $canAddSection && $this->Permission->canRoute($sectionRoute + ['action' => 'copy'])
+                        && $this->Permission->can('admin.cakestart.sections.editcontent')
+                        && $this->Permission->can('admin.cakestart.sections.editseo')
+                        && $this->Permission->canRoute(['plugin' => 'CakeStart', 'prefix' => 'Admin', 'controller' => 'SectionCells', 'action' => 'add']);
                     ?>
-                    <?php if ($canToggleSection || $canDeleteSection) { ?>
+                    <?php if ($canToggleSection || $canCopySection || $canDeleteSection) { ?>
                         <div class="btn-group" role="group" aria-label="<?= h(__('Section actions')) ?>">
                             <?php if ($canToggleSection) { ?>
                                 <div class="h5">
                                     <?= $this->element('CakeStart.btn/switch', ['id' => $selectedId, 'is_enabled' => $selectedSection->is_enabled, 'url' => $sectionRoute + ['action' => 'toggle']]) ?>
                                 </div>
+                            <?php } ?>
+                            <?php if ($canCopySection) { ?>
+                                <a href="<?= $this->Url->build($sectionRoute + ['action' => 'copy', $selectedId]) ?>" data-cs-modal
+                                   class="btn btn-outline-secondary" title="<?= h(__('Copy section')) ?>"
+                                   aria-label="<?= h(__('Copy section')) ?>"><?= $this->Icon->svg('layers') ?></a>
                             <?php } ?>
                             <?php if ($canDeleteSection) { ?>
                                 <?= $this->element('CakeStart.btn/delete', ['url' => $sectionRoute + ['action' => 'delete', $selectedId]]) ?>

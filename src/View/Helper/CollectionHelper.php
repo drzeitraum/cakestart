@@ -19,8 +19,8 @@ class CollectionHelper extends Helper
         $table = $this->fetchTable('CakeStart.Sections');
 
         // Load the section tree once per view, not once per item.
-        $this->sections ??= $table->find()
-            ->where(['is_enabled' => true])
+        $rows = $this->getView()->getRequest()->getAttribute('sectionAllRows');
+        $this->sections ??= is_array($rows) ? $rows : $table->find()
             ->all()->indexBy('id')->toArray();
 
         return $table->itemUrl($item, $full, $this->sections);

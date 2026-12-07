@@ -12,7 +12,7 @@ for (const root of document.querySelectorAll('[data-permissions]')) {
     };
     const isAssigned = row => {
         const field = row.querySelector('input[type="checkbox"], select');
-        return field && !field.disabled && (field.tagName === 'SELECT' ? field.value !== 'inherit' : field.checked);
+        return field && (!field.disabled || field.hasAttribute('data-permission-readonly')) && (field.tagName === 'SELECT' ? field.value !== 'inherit' : field.checked);
     };
     const filtering = () => search.value.trim() !== '' || Boolean(overrides?.checked);
     const update = (openMatches = false) => {

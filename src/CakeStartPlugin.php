@@ -8,6 +8,8 @@ use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authentication\Identifier\PasswordIdentifier;
 use Authentication\Middleware\AuthenticationMiddleware;
+use Cake\Cache\Cache;
+use Cake\Cache\Engine\FileEngine;
 use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
@@ -25,6 +27,8 @@ use CakeStart\Middleware\NotFoundMiddleware;
 use Psr\Http\Message\ServerRequestInterface;
 use CakeStart\Middleware\VisitorFlagsMiddleware;
 use CakeStart\Utility\LoginKey;
+use CakeStart\Utility\PublicUrl;
+use CakeStart\Service\SectionSnapshot;
 
 class CakeStartPlugin extends BasePlugin implements AuthenticationServiceProviderInterface
 {
@@ -71,6 +75,22 @@ class CakeStartPlugin extends BasePlugin implements AuthenticationServiceProvide
             throw new \RuntimeException('CAKESTART_LOGIN_KEY must contain 48 or 64 lowercase hexadecimal characters.');
         }
 
+        // An application may configure this pool in its own Cache settings.
+        if (Cache::getConfig(SectionSnapshot::POOL) === null) {
+            $ttl = $config['SectionCache']['ttl'];
+            if (!is_int($ttl) || $ttl < 1) {
+                throw new \InvalidArgumentException('CakeStart.SectionCache.ttl must be a positive integer in seconds.');
+            }
+
+            Cache::setConfig(SectionSnapshot::POOL, [
+                'className' => FileEngine::class,
+                'path' => CACHE,
+                'prefix' => 'cs_sections_' . substr(hash('sha256', ROOT), 0, 16) . '_',
+                'duration' => $ttl,
+                'fallback' => false,
+            ]);
+        }
+
         Configure::write('CakeStart', $config);
         Configure::write('Session', $config['Session']);
         Configure::write('debug', (bool)Configure::read('CakeStart.Debug.enabled', false));
@@ -113,7 +133,9 @@ class CakeStartPlugin extends BasePlugin implements AuthenticationServiceProvide
     public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
     {
         $service = new AuthenticationService([
-            'unauthenticatedRedirect' => LoginKey::mode() === 'standard' ? LoginKey::path() : null,
+            'unauthenticatedRedirect' => LoginKey::mode() === 'standard'
+                ? PublicUrl::path(LoginKey::path(), (string)$request->getAttribute('base', ''))
+                : null,
             'queryParam' => 'redirect',
             'redirectValidation' => ['enabled' => true],
         ]);

@@ -13,6 +13,14 @@ class PermissionService
     public const SCOPE_NONE = 'none';
     public const ADMIN_ROLE = 'admin';
 
+    private const RBAC_READ_ROUTES = [
+        'admin.cakestart.users.index',
+        'admin.cakestart.users.permissions',
+        'admin.cakestart.roles.index',
+        'admin.cakestart.roles.view',
+        'admin.cakestart.permissions.index',
+    ];
+
     private array $cache = [];
 
     public function can(int $userId, string $code): bool
@@ -36,7 +44,13 @@ class PermissionService
 
     public function canRequest(int $userId, ServerRequest $request): bool
     {
-        return $this->canUrl($userId, $this->codeFromRequest($request));
+        $code = $this->codeFromRequest($request);
+        if ($this->isRbacRoute($code) && !$this->isAdmin($userId)
+            && !in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+            return false;
+        }
+
+        return $this->canUrl($userId, $code);
     }
 
     public function canRoute(int $userId, array $url, ServerRequest $request): bool
@@ -73,8 +87,24 @@ class PermissionService
         if (!$data['is_enabled'] || $code === '') return false;
         if ($data['is_admin']) return true;
 
+        // Only administrators may change accounts and permission assignments.
+        if ($this->isRbacRoute($code) && !in_array($code, self::RBAC_READ_ROUTES, true)) {
+            return false;
+        }
+
         $permission = $data['permissions'][$code] ?? [];
         return ($permission['type'] ?? null) === 'url' && ($permission['scope'] ?? null) === self::SCOPE_ALL;
+    }
+
+    private function isRbacRoute(string $code): bool
+    {
+        foreach (['users', 'roles', 'permissions'] as $controller) {
+            if (str_starts_with($code, 'admin.cakestart.' . $controller . '.')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function routeCode(array $parts): string

@@ -19,7 +19,7 @@ class SitemapCommand extends Command
     protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         return parent::buildOptionParser($parser)->setDescription('Generate the public sitemap XML files.')
-            ->addOption('base-url', ['help' => 'Public site origin; defaults to App.fullBaseUrl.']);
+            ->addOption('base-url', ['help' => 'Full public site URL, including any mount path; defaults to App.fullBaseUrl + App.base.']);
     }
 
     public function execute(Arguments $args, ConsoleIo $io): int

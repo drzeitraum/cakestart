@@ -27,7 +27,7 @@ class ToolsController extends AppController
         }
 
         try {
-            $result = (new SitemapService())->generate();
+            $result = (new SitemapService())->generate(basePath: (string)$this->request->getAttribute('base', ''));
             $this->Flash->success(__('Sitemap generated: {0} URLs, {1} XML files.', $result['urls'], $result['files']));
         } catch (\Throwable $e) {
             Log::error('Sitemap generation failed: ' . $e->getMessage());

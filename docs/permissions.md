@@ -49,7 +49,28 @@ Specify `plugin => null` for host routes when the current request belongs to Cak
 | `sections.edit` | url | Structural settings |
 | `sections.editcontent` | ui | Content |
 | `sections.editseo` | ui | SEO |
+| `sections.copy` | url | Copy sections and branches |
 | `tools.sitemap` | url | Sitemap status |
 | `tools.generatesitemap` | url | Generate Sitemap |
 
-Collection and Cell actions have separate permissions. There is no per-Section ACL. Section deletion cascades to associated records; grant it only to trusted users. Users/Roles/Permissions administration is administrator-only. See [Security](security.md).
+Collection and Cell actions have separate permissions. There is no per-Section ACL. Section deletion cascades to associated records; grant it only to trusted users. See [Security](security.md).
+
+Copying also requires `sections.add`, `sections.editcontent`, `sections.editseo` and `sectioncells.add`. The migration registers the copy permission without granting it to existing roles.
+
+## Read-only access to RBAC
+
+This feature is available in the working version after RC1.
+
+The following `url` permissions enable non-admin inspection (GET/HEAD only):
+
+| Code after `admin.cakestart.` | Access |
+| --- | --- |
+| `users.index` | User list |
+| `users.permissions` | Individual permission assignments |
+| `roles.index` | Role list |
+| `roles.view` | Role permission assignments |
+| `permissions.index` | Permission catalog |
+
+Grant only the needed routes. The migration registers these permissions without granting them to existing roles. Account editing, password and login-key changes, permission changes and all writes remain administrator-only, even if a matching write route is added to the catalog. Action columns and editing controls are hidden for non-admin readers. The account list and assignment view do not select password hashes or login keys.
+
+Use a separate `ui` permission for optional presentation (for example, `admin.products.index.actions`), with `$this->Permission->can('admin.products.index.actions')` around the table header and cells. Always check actual action routes separately; UI checks do not authorize requests.

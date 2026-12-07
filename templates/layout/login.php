@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= __('CakeStart Login') ?></title>
 
+    <link rel="icon" href="<?= $this->Url->assetUrl('CakeStart.img/admin-favicon.ico') ?>" sizes="any">
     <link rel="stylesheet" href="<?= $this->Url->assetUrl('CakeStart.assets/bootstrap/bootstrap.min.css') ?>">
     <?= $this->Html->css(['CakeStart.login']) ?>
 

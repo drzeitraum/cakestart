@@ -84,10 +84,23 @@ Before going live, make `tmp/`, `logs/` and the Sitemap output directory writabl
 
 Back up the application and database. Review the release notes, then update the dependency and check and apply any required plugin migrations:
 
+When upgrading from an exact `1.0.0-RC1` constraint, `composer update` alone cannot select a newer release. After the stable 1.0 release is published, explicitly change the constraint:
+
 ```sh
-composer update drzeitraum/cakestart --with-dependencies
-bin/cake migrations status -p CakeStart
-bin/cake migrations migrate -p CakeStart
+composer require "drzeitraum/cakestart:^1.0" --with-dependencies
 ```
 
+For a candidate test, require the exact candidate version instead. Verify the installed version, apply plugin migrations, then clear the schema and runtime caches:
+
+```sh
+composer show drzeitraum/cakestart
+bin/cake migrations status -p CakeStart
+bin/cake migrations migrate -p CakeStart
+bin/cake cache clear_all
+```
+
+If localization migration `20261206020000` was interrupted after its MySQL DDL committed, retry it after checking the database. It resumes the backfill only when all three columns, the index and foreign key match; incompatible partial schemas require repair or restoration from backup. Never mark the migration complete manually without verifying its postconditions.
+
 Do not run demo initialization on an existing site. To edit the plugin itself, see [Development](development.md).
+
+For a subdirectory deployment, see [SEO and Sitemap — installation in a subdirectory](seo.md). Set `App.fullBaseUrl` to the origin and `App.base` to the public mount path before running the installer.

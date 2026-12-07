@@ -38,6 +38,11 @@
 
                                 <?= $this->Form->control('layout_id', ['label' => __('Layout'), 'options' => $layouts, 'empty' => __('— No layout —'), 'class' => 'form-select']) ?>
 
+                                <?php if (\Cake\Core\Configure::read('CakeStart.Localization.enabled', false)) { ?>
+                                    <hr>
+                                    <?= $this->element('CakeStart.admin/localization_fields', ['section' => $section]) ?>
+                                <?php } ?>
+
                                 <hr>
 
                                 <div class="row">

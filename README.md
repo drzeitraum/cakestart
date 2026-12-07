@@ -52,6 +52,7 @@ See [Collections and developer API](docs/collections.md) for a complete minimal 
 
 ## Documentation
 
+- [PHP Developer API](docs/api.md) (RC3 development build)
 - [Installation](docs/installation.md) · [Configuration](docs/configuration.md)
 - [Architecture](docs/architecture.md) · [Database](docs/database.md)
 - [Sections](docs/sections.md) · [Routing](docs/routing.md) · [Layouts](docs/layouts.md) · [Cells](docs/cells.md)
@@ -62,7 +63,7 @@ See [Collections and developer API](docs/collections.md) for a complete minimal 
 
 ## Project
 
-- Documentation website: https://cakestart.dev/ (in development)
+- Documentation website: https://cakestart.dev/
 - Live demo: https://demo.cakestart.dev/
 - Core: https://github.com/drzeitraum/cakestart
 - Demo source: https://github.com/drzeitraum/cakestart-demo

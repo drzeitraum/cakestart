@@ -22,8 +22,109 @@ hr {
     opacity: 0.1;
 }
 
-.navbar-brand {
-    color: #212529;
+/* Shared admin chrome; do not constrain application workspaces. */
+.cs-admin-page {
+    --cs-framework-accent: #d33c43;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.cs-admin-shell {
+    max-width: 1600px;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+.cs-admin-navbar[data-bs-theme="dark"] {
+    background: #1748a6;
+    border-bottom: 1px solid #123982;
+    --bs-navbar-color: #e4edff;
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+}
+
+.cs-admin-navbar .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    font-weight: 700;
+    margin-right: 2rem;
+}
+
+.cs-admin-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .5rem;
+    background: #fff;
+    color: #1748a6;
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+.cs-admin-navbar .nav-link {
+    padding: .5rem .85rem;
+    border-radius: .375rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.cs-admin-navbar .nav-link:hover,
+.cs-admin-navbar .nav-link.show {
+    background: rgba(255, 255, 255, .13);
+}
+
+.cs-admin-navbar .nav-link.active {
+    background: #fff;
+    color: #1748a6;
+}
+
+.cs-admin-navbar .nav-link:focus-visible,
+.cs-admin-navbar .navbar-brand:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.cs-admin-navbar .dropdown-menu {
+    border-color: #dbe3ee;
+    box-shadow: 0 .4rem 1rem rgba(15, 23, 42, .12);
+}
+
+.cs-admin-page > main.container {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.cs-admin-page .cs-content {
+    flex: 1 0 auto;
+    min-height: 0;
+}
+
+.cs-admin-footer {
+    border-top: 1px solid var(--bs-border-color);
+    color: #526174;
+    font-size: .8125rem;
+    padding: .85rem 0;
+}
+
+@media (max-width: 991.98px) {
+    .cs-admin-navbar .navbar-collapse {
+        padding-top: .75rem;
+    }
+
+    .cs-admin-navbar .dropdown-menu {
+        margin-bottom: .5rem;
+    }
+
+    .cs-admin-page .cs-content {
+        padding: 1rem;
+    }
 }
 
 main.container {
@@ -60,7 +161,6 @@ main.container {
     border: 1px solid var(--bs-border-color);
     border-radius: .375rem;
     padding: 2rem 2.5em;
-    min-height: calc(100vh - 130px);
 }
 
 .cs-sort-handle {
@@ -287,13 +387,32 @@ main.container:has(#cs-sections-workspace) {
 }
 
 @media (min-width: 992px) {
-    #cs-sections-workspace {
-        min-height: calc(100dvh - 220px);
-    }
-
     #cs-sections-workspace .cs-sections-sidebar {
+        position: relative;
         border-bottom: 0;
         border-right: 1px solid var(--bs-border-color);
+    }
+
+    /* Keep the tree in normal flow and visible while scrolling the editor. */
+    #cs-sections-workspace .cs-sections-sidebar > div {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100dvh - 2rem);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    #cs-sections-workspace [data-cs-section-tree] {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+    }
+
+    #cs-sections-workspace > section {
+        min-width: 0;
     }
 }
 

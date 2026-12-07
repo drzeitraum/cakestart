@@ -41,7 +41,7 @@ class DashboardController extends AppController
             if ($canRoute($sectionsUrl) && $canRoute($route('SectionCells'))) {
                 $statistics[] = ['title' => __('Cells'), 'icon' => 'grid-three-up', 'count' => $this->fetchTable('CakeStart.SectionCells')->find()->count()];
             }
-            if ($isAdmin) {
+            if ($canRoute($route('Users'))) {
                 $statistics[] = ['title' => __('Users'), 'icon' => 'people', 'count' => $this->fetchTable('CakeStart.Users')->find()->count(), 'url' => $route('Users')];
             }
         }

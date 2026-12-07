@@ -4,13 +4,17 @@
         <?= $this->Form->create($selectedSection, ['url' => ['action' => 'index', '?' => ['section_id' => $selectedId, 'tab' => 'settings']]]) ?>
         <fieldset class="cs-section-fields"<?= $canEditSection ? '' : ' disabled' ?>>
             <div class="row g-3">
-                <div class="col-12"><?= $this->Form->control('parent_id', ['disabled' => $selectedSection->isSystem(), 'label' => __('Parent section'), 'options' => $parentSections, 'empty' => __('— Root —'), 'class' => 'form-select']) ?></div>
+                <div class="col-12"><?= $this->Form->control('parent_id', ['disabled' => $selectedSection->isSystem(), 'label' => __('Parent section'), 'options' => $parentSections, 'data-cs-parent-options' => $this->Url->build(['action' => 'index', '?' => ['parent_options' => '1', 'section_id' => $selectedId]]), 'data-error' => __('Could not load parent sections'), 'empty' => __('— Root —'), 'class' => 'form-select']) ?></div>
                 <div class="col-12"><?= $this->Form->control('name', ['label' => __('Name'), 'class' => 'form-control']) ?></div>
                 <div class="col-md-6"><?= $this->Form->control('slug', ['disabled' => $selectedSection->isSystem(), 'label' => __('Slug'), 'class' => 'form-control']) ?></div>
                 <div class="col-md-6"><?= $this->Form->control('title', ['label' => __('Title'), 'class' => 'form-control']) ?></div>
                 <div class="col-md-9"><?= $this->Form->control('layout_id', ['label' => __('Layout'), 'options' => $layouts, 'empty' => __('— No layout —'), 'class' => 'form-select']) ?></div>
                 <div class="col-md-3"><?= $this->Form->control('priority', ['label' => __('Priority'), 'type' => 'number', 'class' => 'form-control']) ?></div>
             </div>
+            <?php if (\Cake\Core\Configure::read('CakeStart.Localization.enabled', false)) { ?>
+                <hr class="my-4">
+                <?= $this->element('CakeStart.admin/localization_fields', ['section' => $selectedSection, 'effectiveLocale' => $effectiveLocale ?? null]) ?>
+            <?php } ?>
             <hr class="my-4">
             <div class="row g-3">
                 <div class="col-md-3"><?= $this->Form->control('controller', ['label' => __('Controller'), 'class' => 'form-control']) ?></div>

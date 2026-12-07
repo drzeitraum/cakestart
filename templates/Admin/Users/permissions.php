@@ -2,27 +2,30 @@
 $this->assign('title', $user->username);
 ?>
 
+<?php $canManage = $this->Permission->isAdmin(); ?>
 <?= $this->element('CakeStart.admin/user_tabs') ?>
 
 <div class="row align-items-center mb-2">
     <div class="col small">
-        <?= $this->Html->link('← ' . __('Users'), ['action' => 'index']) ?>
+        <?php if ($this->Permission->canRoute(['action' => 'index'])) { ?><?= $this->Html->link('← ' . __('Users'), ['action' => 'index']) ?><?php } ?>
     </div>
 
-    <div class="col-auto">
-        <div class="btn-group" role="group" aria-label="<?= h(__('Record actions')) ?>">
-            <?php if ((int)$user->id !== (int)$this->getRequest()->getAttribute('identity')->getIdentifier()) { ?>
-                <div class="h5">
-                    <?= $this->element('btn/switch', [
-                        'id' => $user->id,
-                        'is_enabled' => $user->is_enabled,
-                        'offTarget' => $user->role?->is_enabled && !$isAdmin ? '#cs-user-access-blocked' : null,
-                    ]) ?>
-                </div>
-            <?php } ?>
-            <?= $this->element('btn/edit', ['url' => [$user->id]]) ?>
+    <?php if ($canManage) { ?>
+        <div class="col-auto">
+            <div class="btn-group" role="group" aria-label="<?= h(__('Record actions')) ?>">
+                <?php if ((int)$user->id !== (int)$this->getRequest()->getAttribute('identity')->getIdentifier()) { ?>
+                    <div class="h5">
+                        <?= $this->element('btn/switch', [
+                            'id' => $user->id,
+                            'is_enabled' => $user->is_enabled,
+                            'offTarget' => $user->role?->is_enabled && !$isAdmin ? '#cs-user-access-blocked' : null,
+                        ]) ?>
+                    </div>
+                <?php } ?>
+                <?= $this->element('btn/edit', ['url' => [$user->id]]) ?>
+            </div>
         </div>
-    </div>
+    <?php } ?>
 </div>
 
 <h1 class="mb-2 text-break text-warning"><?= h($user->username) ?></h1>
@@ -37,7 +40,11 @@ $this->assign('title', $user->username);
         <?= __('Access is blocked until the account and its role are enabled.') ?>
     </p>
 
-    <?= $this->Form->create(null) ?>
+    <?php if ($canManage) { ?>
+        <?= $this->Form->create(null) ?>
+    <?php } else { ?>
+        <p class="text-muted"><?= __('Read-only access') ?></p>
+    <?php } ?>
     <?php
     $groups = [];
     foreach ($permissions as $permission) {
@@ -97,7 +104,9 @@ $this->assign('title', $user->username);
                                             ], [
                                                 'value' => $scopes[$permission->id] ?? 'inherit',
                                                 'class' => 'form-select form-select-sm',
-                                                'disabled' => !$permission->is_enabled,
+                                                'disabled' => !$canManage || !$permission->is_enabled,
+                                                'secure' => $canManage,
+                                                'data-permission-readonly' => !$canManage && $permission->is_enabled ? '1' : null,
                                                 'aria-label' => $permission->code,
                                             ]) ?>
                                         </td>
@@ -112,13 +121,13 @@ $this->assign('title', $user->username);
         </div>
         <p class="text-muted d-none mt-3" data-permission-empty><?= __('No matching permissions') ?></p>
     </div>
-    <?php if ($permissions) { ?>
+    <?php if ($permissions && $canManage) { ?>
         <?= $this->Form->hidden('complete', ['value' => '1']) ?>
         <div class="text-end mt-3">
             <?= $this->Form->button(__('Save'), ['class' => 'btn btn-primary']) ?>
         </div>
-    <?php } else { ?>
+    <?php } elseif (!$permissions) { ?>
         <p><?= __('No permissions have been registered yet') ?></p>
     <?php } ?>
-    <?= $this->Form->end() ?>
+    <?php if ($canManage) { ?><?= $this->Form->end() ?><?php } ?>
 <?php } ?>

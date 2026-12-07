@@ -6,6 +6,7 @@ namespace CakeStart\Controller\Component;
 use Cake\Controller\Component;
 use Cake\I18n\DateTime;
 use Cake\ORM\Table;
+use CakeStart\Model\Table\SectionsTable;
 
 class ActionComponent extends Component
 {
@@ -58,6 +59,7 @@ class ActionComponent extends Component
             }
 
             $modified = $this->modifiedFields($table);
+            $changed = false;
             foreach ($ids as $key => $id) {
                 $value = $offset + $key;
                 $previous = $existing[$id];
@@ -73,6 +75,12 @@ class ActionComponent extends Component
                 if ($query->execute()->rowCount() !== 1) {
                     return false;
                 }
+                $changed = true;
+            }
+
+            // Query Builder writes bypass SectionsTable callbacks.
+            if ($changed && $table instanceof SectionsTable) {
+                $table->invalidatePublicSnapshot();
             }
 
             return true;
