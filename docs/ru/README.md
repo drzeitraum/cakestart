@@ -16,14 +16,14 @@ CakeStart — легковесный CMS-плагин для CakePHP 5.4. Он �
 
 ## Быстрый старт
 
-Текущий публичный релиз — `1.0.0-RC1` (предварительный). При установке через Composer указывайте версию явно.
+Composer по умолчанию выбирает стабильную версию.
 
 ### Готовый демосайт
 
 Создайте пустую базу MySQL и настройте веб-сервер с корнем `webroot/` будущего приложения. Выполните:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 Если нужны инструменты разработки, не указывайте `--no-dev`.
@@ -35,7 +35,7 @@ composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 В настроенном приложении CakePHP 5.4.5 или новее в ветке 5.4 с PHP 8.2+ и MySQL:
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```

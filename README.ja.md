@@ -16,14 +16,14 @@ CakeStart は CakePHP 5.4 向けの軽量 CMS プラグインです。既存の 
 
 ## クイックスタート
 
-現在の公開リリースは `1.0.0-RC1`（プレリリース）です。Composer でインストールする際はバージョンを明示してください。
+Composer は既定で安定版を選択します。
 
 ### デモサイトを試す
 
 空の MySQL データベースを用意し、新しいアプリケーションの `webroot/` を Web サーバーのドキュメントルートに設定します。
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 開発用ツールが必要な場合は `--no-dev` を省略してください。
@@ -35,7 +35,7 @@ composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
 PHP 8.2 以上と MySQL を使用する設定済みの CakePHP 5.4.5 以上（5.4 系）のアプリケーションで実行します。
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
@@ -54,7 +54,7 @@ Collection は `section_id` で Section に関連付けられる、アプリケ�
 
 技術ドキュメントの原本は英語です。以下は日本語訳です。
 
-- [PHP 開発者 API](docs/ja/api.md)（RC3 開発版）
+- [PHP 開発者 API](docs/ja/api.md)
 - [インストール](docs/ja/installation.md) · [設定](docs/ja/configuration.md)
 - [アーキテクチャ](docs/ja/architecture.md) · [データベース](docs/ja/database.md)
 - [Sections](docs/ja/sections.md) · [ルーティング](docs/ja/routing.md) · [Layouts](docs/ja/layouts.md) · [Cells](docs/ja/cells.md)

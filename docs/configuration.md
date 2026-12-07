@@ -40,7 +40,7 @@ return [
 ],
 ```
 
-`Dashboard.notice` (default `null`) displays an optional escaped plain-text notice above the Dashboard widgets. Available in the working version after RC1.
+`Dashboard.notice` (default `null`) displays an optional escaped plain-text notice above the Dashboard widgets.
 
 Built-in widgets are `statistics`, `system` and `links`. Custom Cells are available to administrators only.
 

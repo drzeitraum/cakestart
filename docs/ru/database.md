@@ -36,4 +36,4 @@ CakeStart использует связи ORM и callbacks для каскадн
 
 Не распространяйте заполненные таблицы аккаунтов, сессий и попыток входа. Полная схема находится в `config/Migrations/20261126000000_InitialCakeStartSchema.php`, примеры таблиц приложения — в миграциях демо.
 
-В рабочей версии после RC1 миграция `20261206020000_AddSectionLocalizationFields` добавляет nullable-поля `locale`, `translation_parent_id` и `page_type` (по умолчанию `regular`). Внешний ключ источника использует `ON DELETE SET NULL`; это не родитель в дереве. Миграция назначает типы существующим корневым Home и 404.
+Миграция `20261206020000_AddSectionLocalizationFields` добавляет nullable-поля `locale`, `translation_parent_id` и `page_type` (по умолчанию `regular`). Внешний ключ источника использует `ON DELETE SET NULL`; это не родитель в дереве. Миграция назначает типы существующим корневым Home и 404.

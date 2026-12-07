@@ -51,7 +51,7 @@ Frequenz und Priorität werden von Datensatz → Section → übergeordneten Sec
 
 ## Ressourcen ohne Datenbank aufnehmen
 
-Diese Funktion ist in der Arbeitsversion nach RC1 verfügbar.
+
 
 Registrieren Sie für einen Ressourcencontroller mit `view($slug)` und ohne explizite Section-Action einen Provider in `config/cakestart.php` der Anwendung:
 
@@ -77,7 +77,7 @@ Geben Sie nur öffentliche, kanonische, vorhandene Elemente mit eindeutigen Slug
 
 Bei lokalisierten Ressourcen kann ein Provider die effektive Sprache seiner Section mit `LocalizationService::localeFor($section)` ermitteln. Geben Sie nur Elemente zurück, die in dieser Sprache verfügbar sind. Die Sitemap verwendet den vorhandenen Section-Pfad; stellen Sie den Element-Slugs kein Sprachpräfix voran.
 
-## Sprachalternativen (Arbeitsversion nach RC1)
+## Sprachalternativen
 
 Bei aktivierter Lokalisierung enthält `pageMeta['hreflang']` die Sprachcodes und absoluten URLs verknüpfter Section-Übersetzungen. Geben Sie diese im Layout als `link rel="alternate"` mit `hreflang` aus. Es werden nur erreichbare, indexierbare Entsprechungen mit Selbstreferenz und mindestens zwei Sprachen berücksichtigt. Fehlerseiten, noindex-Antworten und Seiten mit abweichender kanonischer URL erhalten keine Alternativen. Bei Ressourcendetails muss der Anwendungscontroller `pageMeta['translations']` explizit als Zuordnung von Sprachcodes zu `['url' => '/section/item', 'is_indexable' => true]` einschließlich des aktuellen Eintrags liefern. Prüfen Sie Verfügbarkeit, Canonical, Sprache und Gegenseitigkeit. Die Section allein identifiziert keine übersetzte Ressource. Das Request-Attribut `sectionTranslations` enthält passende Sections (`section`, `url`, `is_indexable`). Die View-Variable `languageLinks` kann auf veröffentlichte Sprach-Startseiten zurückfallen; diese sind keine hreflang-Entsprechungen.
 

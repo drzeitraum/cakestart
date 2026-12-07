@@ -8,14 +8,14 @@
 
 Geprüfte Umgebungen siehe [Kompatibilität](current_state.md).
 
-Die aktuelle öffentliche Version ist `1.0.0-RC1` (Vorabversion). Die Beispiele geben die Version ausdrücklich an, da Composer standardmäßig stabile Versionen auswählt.
+Composer wählt standardmäßig eine stabile Version aus.
 
 ## Schnellstart: Demo-Website
 
 Erstellen Sie eine separate leere MySQL-Datenbank und führen Sie dann Folgendes aus:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 Verwenden Sie `.` statt `my-demo`, um in das aktuelle leere Verzeichnis zu installieren. `--no-dev` lässt Entwicklungsabhängigkeiten wie DebugKit, Bake, PHPUnit und CodeSniffer aus; lassen Sie dieses Flag weg, wenn Sie die Werkzeuge benötigen.
@@ -46,7 +46,7 @@ cd my-site
 Erstellen Sie eine Datenbank und konfigurieren Sie `Datasources.default`, `App.fullBaseUrl` und `Security.salt` in `config/app_local.php` mit der üblichen CakePHP-Konfiguration.
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 ```
 
 Installieren Sie für Produktion nur Laufzeitabhängigkeiten:
@@ -84,13 +84,13 @@ Stellen Sie vor dem Livegang sicher, dass `tmp/`, `logs/` und das Sitemap-Ausgab
 
 Sichern Sie Anwendung und Datenbank. Lesen Sie die Release-Hinweise, aktualisieren Sie dann die Abhängigkeit und prüfen und übernehmen Sie erforderliche Plugin-Migrationen:
 
-Bei einer exakt auf `1.0.0-RC1` festgelegten Abhängigkeit kann `composer update` keine neuere Version auswählen. Ändern Sie nach Veröffentlichung der stabilen Version 1.0 ausdrücklich die Versionsvorgabe:
+Für ein Update innerhalb der Versionsvorgabe in `composer.json` führen Sie folgenden Befehl aus:
 
 ```sh
-composer require "drzeitraum/cakestart:^1.0" --with-dependencies
+composer update drzeitraum/cakestart --with-dependencies
 ```
 
-Für einen Release-Kandidaten geben Sie stattdessen dessen exakte Version an. Prüfen Sie die installierte Version, führen Sie die Plugin-Migrationen aus und leeren Sie Schema- und Laufzeit-Caches:
+Wenn Sie eine andere Version benötigen, ändern Sie die Versionsvorgabe in `composer.json` oder verwenden Sie `composer require` mit der gewünschten Vorgabe. Prüfen Sie die installierte Version, führen Sie die Plugin-Migrationen aus und leeren Sie Schema- und Laufzeit-Caches:
 
 ```sh
 composer show drzeitraum/cakestart

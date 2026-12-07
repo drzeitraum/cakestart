@@ -20,4 +20,4 @@ The suffixes are routing examples, not separate script engines. Open Sections in
 
 Source: [cakestart-demo](https://github.com/drzeitraum/cakestart-demo).
 
-In the RC3 development build, the demo public layouts and collection lists use the [Developer API](api.md) for navigation, breadcrumbs, SEO and URLs. Controllers and Cells remain ordinary CakePHP examples. See the demo templates for practical usage.
+The demo public layouts and collection lists use the [Developer API](api.md) for navigation, breadcrumbs, SEO and URLs. Controllers and Cells remain ordinary CakePHP examples. See the demo templates for practical usage.

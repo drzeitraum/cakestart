@@ -1,6 +1,6 @@
 # Developer API
 
-CakeStart exposes a small, typed PHP API in Section templates and layouts via `$this->CakeStart`. It returns data, not HTML, so the application controls all markup. No extra service configuration or HTTP API is required. This API is available in the RC3 development build, not the public RC1 package.
+CakeStart exposes a small, typed PHP API in Section templates and layouts via `$this->CakeStart`. It returns data, not HTML, so the application controls all markup. No extra service configuration or HTTP API is required.
 
 ## Navigation and breadcrumbs
 

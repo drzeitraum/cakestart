@@ -51,7 +51,7 @@ bin/cake cakestart sitemap
 
 ## データベース以外のリソースを含める
 
-この機能は RC1 より後の開発版で利用可能です。
+
 
 `view($slug)` を持ち、Section に明示的な Action がないリソースコントローラーには、アプリケーションの `config/cakestart.php` でプロバイダーを登録します。
 
@@ -77,7 +77,7 @@ public static function sitemap(object $section): iterable
 
 ローカライズされたリソースでは、プロバイダーは `LocalizationService::localeFor($section)` で Section の有効な言語を取得できます。その言語で利用可能な項目だけを返してください。Sitemap は既存の Section パスを使用するため、項目のスラッグに言語プレフィックスを付けないでください。
 
-## 言語別の代替 URL（RC1 より後の開発版）
+## 言語別の代替 URL
 
 ローカライズを有効にすると、`pageMeta['hreflang']` に関連付けられた Section 翻訳の言語コードと絶対 URL が入ります。レイアウトで `link rel="alternate"` と `hreflang` を出力します。到達可能でインデックス可能な対応ページのみを対象とし、自己参照と2言語以上が必要です。エラー、noindex 応答、自己 canonical ではないページは対象外です。リソース詳細ではアプリケーションのコントローラーが、現在の項目を含む言語コードから `['url' => '/section/item', 'is_indexable' => true]` への対応を `pageMeta['translations']` で明示します。公開状態、canonical、言語、相互参照を確認し、Section だけでリソースの同一性を判断しないでください。リクエスト属性 `sectionTranslations` は対応する Section (`section`, `url`, `is_indexable`) を提供します。ビュー変数 `languageLinks` は公開済み言語ホームへフォールバックできますが、そのリンクは hreflang の対応ページではありません。
 

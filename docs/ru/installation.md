@@ -8,14 +8,14 @@
 
 Проверенные окружения указаны в разделе [Совместимость](current_state.md).
 
-Текущий публичный релиз — `1.0.0-RC1` (предварительный). В примерах версия указана явно, поскольку Composer по умолчанию выбирает стабильные релизы.
+Composer по умолчанию выбирает стабильную версию.
 
 ## Быстрый старт: демосайт
 
 Создайте отдельную пустую базу MySQL и выполните:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 Вместо `my-demo` можно указать `.` для установки в текущую пустую директорию. Флаг `--no-dev` исключает зависимости для разработки, такие как DebugKit, Bake, PHPUnit и CodeSniffer; если они нужны, не указывайте этот флаг.
@@ -46,7 +46,7 @@ cd my-site
 Создайте базу и настройте `Datasources.default`, `App.fullBaseUrl` и `Security.salt` в `config/app_local.php` стандартным способом CakePHP.
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 ```
 
 Для рабочего сайта установите только зависимости выполнения:
@@ -84,13 +84,13 @@ bin/cake cakestart install --routes
 
 Создайте резервную копию приложения и БД. Ознакомьтесь с описанием релиза, затем обновите зависимость, проверьте статус миграций плагина и примените необходимые:
 
-При обновлении с точного ограничения `1.0.0-RC1` команда `composer update` сама не выберет новую версию. После публикации стабильной версии 1.0 явно измените ограничение:
+Для обновления в пределах ограничения версии в `composer.json` выполните:
 
 ```sh
-composer require "drzeitraum/cakestart:^1.0" --with-dependencies
+composer update drzeitraum/cakestart --with-dependencies
 ```
 
-Для проверки кандидата укажите его точную версию. Проверьте установленную версию, примените миграции плагина и очистите кеш схемы и остальные кеши:
+Если нужна другая версия, измените ограничение в `composer.json` или используйте `composer require` с нужным ограничением. Проверьте установленную версию, примените миграции плагина и очистите кеш схемы и остальные кеши:
 
 ```sh
 composer show drzeitraum/cakestart

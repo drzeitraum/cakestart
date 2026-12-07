@@ -20,4 +20,4 @@ Die Suffixe sind Routing-Beispiele, keine separaten Skript-Engines. Öffnen Sie 
 
 Quellcode: [cakestart-demo](https://github.com/drzeitraum/cakestart-demo).
 
-Im RC3-Entwicklungsstand verwenden die öffentlichen Layouts und Collection-Listen der Demo die [Developer API](api.md) für Navigation, Breadcrumbs, SEO und URLs. Controller und Cells bleiben gewöhnliche CakePHP-Beispiele. Die Demo-Templates zeigen die praktische Verwendung.
+Die öffentlichen Layouts und Collection-Listen der Demo verwenden die [Developer API](api.md) für Navigation, Breadcrumbs, SEO und URLs. Controller und Cells bleiben gewöhnliche CakePHP-Beispiele. Die Demo-Templates zeigen die praktische Verwendung.

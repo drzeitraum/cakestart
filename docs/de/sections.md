@@ -34,7 +34,7 @@ Setzen Sie `action` ausdrücklich, um eine bestimmte Action mit den übrigen Pfa
 - SEO: Metadaten, Indexierung und Sitemap-Einstellungen.
 - Collection: Anwendungsdatensätze, sofern eine Collection verbunden ist.
 
-Bei Auswahl einer Section werden ihr Vorfahrenpfad und ihre direkten Kinder aufgeklappt. Andere Zweige laden ihre direkten Kinder erst beim ersten Aufklappen. Dieses Verhalten ist in der Arbeitsversion nach RC1 verfügbar.
+Bei Auswahl einer Section werden ihr Vorfahrenpfad und ihre direkten Kinder aufgeklappt. Andere Zweige laden ihre direkten Kinder erst beim ersten Aufklappen.
 
 Der Baum unterstützt Sortierung und Verschiebung von Zweigen. `is_enabled` steuert die öffentliche Verfügbarkeit; `is_in_menu` die Sichtbarkeit in der Navigation. Deaktivierte Vorfahren machen ihre Nachkommen unerreichbar. Pfadänderungen erzeugen nicht automatisch Weiterleitungen.
 
@@ -44,13 +44,13 @@ Beim Löschen einer Section werden auch ihre Kinder, Cells und registrierten Col
 
 ## Sections kopieren
 
-Diese Funktion ist in der Arbeitsversion nach RC1 verfügbar.
+
 
 Klicken Sie im Kopfbereich der ausgewählten Section auf Copy section. Wählen Sie Ziel-Elternknoten, Name und Slug. Mit **Include subsections** kopieren Sie den gesamten Zweig. Kopien erhalten neue IDs, übernehmen Einstellungen, Inhalt, SEO und Cells und sind zunächst deaktiviert. Collection-Datensätze und hochgeladene Dateien werden nicht dupliziert; Verweise im Inhalt und in Cell-Parametern bleiben unverändert. Prüfen Sie diese vor der Veröffentlichung. Schlägt ein Speichervorgang fehl, wird die gesamte Operation zurückgerollt.
 
 ## Sprachmetadaten (Entwicklungsstand)
 
-In der Arbeitsversion nach RC1 zeigt die optionale Einstellung `Localization.enabled` drei zusätzliche Felder in Settings: `locale` (Language), `page_type` (Regular page, Home page, 404) und `translation_parent_id` (Translation source ID). Eine leere Sprache übernimmt die nächste explizite Sprache eines Vorfahren oder die konfigurierte Standardsprache. Die Quell-ID verweist optional auf eine Original-Section, nicht auf den Baum-Elternknoten. Beim normalen Kopieren werden diese drei Felder nicht übernommen.
+Zeigt die optionale Einstellung `Localization.enabled` drei zusätzliche Felder in Settings: `locale` (Language), `page_type` (Regular page, Home page, 404) und `translation_parent_id` (Translation source ID). Eine leere Sprache übernimmt die nächste explizite Sprache eines Vorfahren oder die konfigurierte Standardsprache. Die Quell-ID verweist optional auf eine Original-Section, nicht auf den Baum-Elternknoten. Beim normalen Kopieren werden diese drei Felder nicht übernommen.
 
 Bei aktivierter Lokalisierung wählt **Copy as translation** eine andere Zielsprache. Die kopierte Wurzel erhält diese Sprache explizit, ihre Kinder erben sie. Seitentypen bleiben erhalten; jede Kopie verweist direkt auf das vorhandene Original (oder auf die Quelle, wenn sie das Original ist). Übersetzungskopien sind zunächst deaktiviert, noindex und von der Sitemap ausgeschlossen. Der Quellzweig muss einsprachig sein; vorhandene Übersetzungen in der Zielsprache werden abgelehnt. Inhalte, Links und Cells müssen geprüft und übersetzt werden; Collection-Datensätze werden nicht kopiert.
 

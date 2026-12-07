@@ -59,7 +59,7 @@ Zum Kopieren sind außerdem `sections.add`, `sections.editcontent`, `sections.ed
 
 ## Lesender Zugriff auf RBAC
 
-Diese Funktion ist in der Arbeitsversion nach RC1 verfügbar.
+
 
 Folgende `url`-Berechtigungen ermöglichen Nichtadministratoren die Einsicht (nur GET/HEAD):
 

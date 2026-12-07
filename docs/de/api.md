@@ -1,6 +1,6 @@
 # Entwickler-API
 
-CakeStart bietet in Section-Templates und -Layouts über `$this->CakeStart` eine kleine typisierte PHP-API. Sie liefert Daten statt HTML; das Markup bleibt unter Kontrolle der Anwendung. Keine zusätzliche Dienstkonfiguration oder HTTP-API erforderlich. Verfügbar im RC3-Entwicklungsstand, noch nicht im öffentlichen RC1-Paket.
+CakeStart bietet in Section-Templates und -Layouts über `$this->CakeStart` eine kleine typisierte PHP-API. Sie liefert Daten statt HTML; das Markup bleibt unter Kontrolle der Anwendung. Keine zusätzliche Dienstkonfiguration oder HTTP-API erforderlich.
 
 ## Navigation und Brotkrumennavigation
 

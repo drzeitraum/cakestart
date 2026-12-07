@@ -36,4 +36,4 @@ CakeStart verwendet ORM-Assoziationen und Callbacks für das kaskadierende Lösc
 
 Verteilen Sie keine befüllten Konto-, Sitzungs- oder Login-Versuchstabellen. Das vollständige Schema steht in `config/Migrations/20261126000000_InitialCakeStartSchema.php`; beispielhafte Anwendungstabellen finden Sie in den Demo-Migrationen.
 
-In der Arbeitsversion nach RC1 ergänzt die Migration `20261206020000_AddSectionLocalizationFields` die optionalen Felder `locale` und `translation_parent_id` sowie `page_type` (Standard `regular`). Der Quellverweis hat einen Fremdschlüssel mit `ON DELETE SET NULL`; er ist kein Baum-Elternknoten. Die Migration weist den bisherigen Root-Sections Home und 404 ihre Rollen zu.
+Ergänzt die Migration `20261206020000_AddSectionLocalizationFields` die optionalen Felder `locale` und `translation_parent_id` sowie `page_type` (Standard `regular`). Der Quellverweis hat einen Fremdschlüssel mit `ON DELETE SET NULL`; er ist kein Baum-Elternknoten. Die Migration weist den bisherigen Root-Sections Home und 404 ihre Rollen zu.

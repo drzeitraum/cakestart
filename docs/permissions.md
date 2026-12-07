@@ -59,7 +59,7 @@ Copying also requires `sections.add`, `sections.editcontent`, `sections.editseo`
 
 ## Read-only access to RBAC
 
-This feature is available in the working version after RC1.
+
 
 The following `url` permissions enable non-admin inspection (GET/HEAD only):
 

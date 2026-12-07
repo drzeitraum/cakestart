@@ -51,7 +51,7 @@ Frequency and priority inherit from record → Section → parent Sections → c
 
 ## Include non-database resources
 
-This feature is available in the working version after RC1.
+
 
 For a resource controller with `view($slug)` and no explicit Section action, register a provider in the application's `config/cakestart.php`:
 
@@ -77,7 +77,7 @@ Return only public, canonical, existing items with unique slugs. Optional fields
 
 For localized resources, a provider can resolve the effective language of its Section using `LocalizationService::localeFor($section)`. Return only items available in that language. The Sitemap uses the existing Section path; do not prepend a language prefix to item slugs.
 
-## Language alternatives (working version after RC1)
+## Language alternatives
 
 With localization enabled, linked Section translations provide `pageMeta['hreflang']`, a map of language codes to absolute URLs. Render it in the layout:
 

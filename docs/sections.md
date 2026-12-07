@@ -34,7 +34,7 @@ Set `action` explicitly to call a specific action with remaining path arguments.
 - SEO: metadata, indexing and Sitemap settings.
 - Collection: application records, if a Collection is connected.
 
-When a section is selected, its ancestor path and immediate children are expanded. Other branches load their immediate children only on first expansion. This tree behavior is available in the working version after RC1.
+When a section is selected, its ancestor path and immediate children are expanded. Other branches load their immediate children only on first expansion.
 
 The tree supports reordering and moving branches. `is_enabled` controls public availability; `is_in_menu` controls navigation visibility. Disabled ancestors make their descendants unavailable. Changing paths does not create redirects automatically.
 
@@ -44,13 +44,13 @@ Deleting a Section also deletes its children, Cells and registered Collection re
 
 ## Copy sections
 
-This feature is available in the working version after RC1.
+
 
 Use the Copy section button in the selected section header. Choose a destination parent, name and slug. Select **Include subsections** to copy the entire branch. The copy has new IDs, retains its settings, content, SEO and Cells, and starts disabled. Collection records and uploaded files are not duplicated; existing references in content and Cell parameters remain unchanged. Review those references before publishing. The entire copy is rolled back if any save fails.
 
 ## Language metadata (development status)
 
-In the working version after RC1, enabling `Localization.enabled` adds three Settings fields: `locale` (Language), `page_type` (Regular page, Home page, 404), and `translation_parent_id` (Translation source ID). An empty language uses the nearest explicit ancestor language or the configured default. The optional source ID refers to an original Section, not to the tree parent. Ordinary section copying does not copy these three fields.
+Enabling `Localization.enabled` adds three Settings fields: `locale` (Language), `page_type` (Regular page, Home page, 404), and `translation_parent_id` (Translation source ID). An empty language uses the nearest explicit ancestor language or the configured default. The optional source ID refers to an original Section, not to the tree parent. Ordinary section copying does not copy these three fields.
 
 When localization is enabled, **Copy as translation** selects a different destination language. The copied root explicitly uses that language and its children inherit it. Page types are retained; each copy points directly to the existing original (or the source itself if it is an original). Translation copies start disabled, noindex and excluded from Sitemap. The source branch must use one language, and existing translations in the target language are rejected. Content, links and Cells still need review and translation; collection records are not copied.
 

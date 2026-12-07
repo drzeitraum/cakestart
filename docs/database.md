@@ -36,4 +36,4 @@ CakeStart uses ORM associations and callbacks for cascading content deletion. De
 
 Do not distribute populated account, session or login-attempt tables. For the full schema see `config/Migrations/20261126000000_InitialCakeStartSchema.php`; for example application tables see the demo migrations.
 
-In the working version after RC1, migration `20261206020000_AddSectionLocalizationFields` adds nullable `locale`, `page_type` (default `regular`), and nullable `translation_parent_id`. The source reference has a foreign key with `ON DELETE SET NULL`; it is not a tree parent. The migration assigns the legacy root Home and 404 their respective roles.
+Migration `20261206020000_AddSectionLocalizationFields` adds nullable `locale`, `page_type` (default `regular`), and nullable `translation_parent_id`. The source reference has a foreign key with `ON DELETE SET NULL`; it is not a tree parent. The migration assigns the legacy root Home and 404 their respective roles.

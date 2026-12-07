@@ -8,14 +8,14 @@
 
 See [Compatibility](current_state.md) for tested environments.
 
-The current public release is `1.0.0-RC1` (pre-release). The examples specify the version explicitly because Composer defaults to stable releases.
+Composer selects a stable version by default.
 
 ## Quick start: demo site
 
 Create a separate empty MySQL database, then run:
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 Use `.` instead of `my-demo` to install into the current empty directory. The `--no-dev` flag omits development dependencies such as DebugKit, Bake, PHPUnit and CodeSniffer; omit this flag when you need these tools.
@@ -46,7 +46,7 @@ cd my-site
 Create a database and configure `Datasources.default`, `App.fullBaseUrl` and `Security.salt` in `config/app_local.php` using the standard CakePHP configuration.
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 ```
 
 For production, install only runtime dependencies:
@@ -84,13 +84,13 @@ Before going live, make `tmp/`, `logs/` and the Sitemap output directory writabl
 
 Back up the application and database. Review the release notes, then update the dependency and check and apply any required plugin migrations:
 
-When upgrading from an exact `1.0.0-RC1` constraint, `composer update` alone cannot select a newer release. After the stable 1.0 release is published, explicitly change the constraint:
+To update within the version constraint in your `composer.json`, run:
 
 ```sh
-composer require "drzeitraum/cakestart:^1.0" --with-dependencies
+composer update drzeitraum/cakestart --with-dependencies
 ```
 
-For a candidate test, require the exact candidate version instead. Verify the installed version, apply plugin migrations, then clear the schema and runtime caches:
+If you need a different release, change the version constraint in `composer.json` or use `composer require` with the desired constraint. Verify the installed version, apply plugin migrations, then clear the schema and runtime caches:
 
 ```sh
 composer show drzeitraum/cakestart

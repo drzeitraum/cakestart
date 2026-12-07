@@ -8,14 +8,14 @@
 
 検証済み環境は [互換性](current_state.md) を参照してください。
 
-現在の公開リリースは `1.0.0-RC1`（プレリリース）です。Composer は既定で安定版を選択するため、以下の例ではバージョンを明示しています。
+Composer は既定で安定版を選択します。
 
 ## クイックスタート：デモサイト
 
 専用の空の MySQL データベースを作成してから、次のコマンドを実行します。
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 現在の空のディレクトリにインストールする場合は `my-demo` の代わりに `.` を指定します。`--no-dev` は DebugKit、Bake、PHPUnit、CodeSniffer などの開発依存関係を除外します。これらが必要な場合は省略してください。
@@ -46,7 +46,7 @@ cd my-site
 データベースを作成し、通常の CakePHP の設定方法で `config/app_local.php` に `Datasources.default`、`App.fullBaseUrl`、`Security.salt` を設定します。
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 ```
 
 本番環境では実行時依存関係のみをインストールします。
@@ -84,13 +84,13 @@ bin/cake cakestart install --routes
 
 アプリケーションとデータベースをバックアップします。リリースノートを確認した後、依存関係を更新し、必要なプラグインマイグレーションを確認して適用します。
 
-`1.0.0-RC1` に固定している場合、`composer update` だけでは新しいバージョンを選択できません。安定版 1.0 の公開後にバージョン制約を明示的に変更します。
+`composer.json` のバージョン制約内で更新するには、次を実行します。
 
 ```sh
-composer require "drzeitraum/cakestart:^1.0" --with-dependencies
+composer update drzeitraum/cakestart --with-dependencies
 ```
 
-候補版をテストする場合は、その正確なバージョンを指定します。インストール済みバージョンを確認し、プラグインのマイグレーションを実行した後、スキーマと実行時キャッシュをクリアします。
+別のリリースが必要な場合は、`composer.json` のバージョン制約を変更するか、希望する制約を指定して `composer require` を実行します。インストール済みバージョンを確認し、プラグインのマイグレーションを実行した後、スキーマと実行時キャッシュをクリアします。
 
 ```sh
 composer show drzeitraum/cakestart

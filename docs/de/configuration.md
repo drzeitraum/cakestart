@@ -40,7 +40,7 @@ return [
 ],
 ```
 
-`Dashboard.notice` (Standard `null`) zeigt oberhalb der Dashboard-Widgets einen optionalen Hinweis als HTML-escapten Klartext an. Verfügbar in der Arbeitsversion nach RC1.
+`Dashboard.notice` (Standard `null`) zeigt oberhalb der Dashboard-Widgets einen optionalen Hinweis als HTML-escapten Klartext an.
 
 Integrierte Widgets sind `statistics`, `system` und `links`. Eigene Cells stehen nur Administratoren zur Verfügung.
 

@@ -20,4 +20,4 @@
 
 ソースコード：[cakestart-demo](https://github.com/drzeitraum/cakestart-demo)。
 
-RC3 開発版のデモでは、公開レイアウトと Collection の一覧がナビゲーション、パンくずリスト、SEO、URL のために [Developer API](api.md) を使用します。コントローラーと Cell は通常の CakePHP の実装例です。具体的な使い方はデモのテンプレートを参照してください。
+デモでは、公開レイアウトと Collection の一覧がナビゲーション、パンくずリスト、SEO、URL のために [Developer API](api.md) を使用します。コントローラーと Cell は通常の CakePHP の実装例です。具体的な使い方はデモのテンプレートを参照してください。

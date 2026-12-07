@@ -16,14 +16,14 @@ CakeStart ist ein schlankes CMS-Plugin für CakePHP 5.4. Es stellt wiederverwend
 
 ## Schnellstart
 
-Die aktuelle öffentliche Version ist `1.0.0-RC1` (Vorabversion). Geben Sie die Version bei der Composer-Installation ausdrücklich an.
+Composer wählt standardmäßig eine stabile Version aus.
 
 ### Demo ausprobieren
 
 Eine leere MySQL-Datenbank vorbereiten und `webroot/` der neuen Anwendung als Document Root des Webservers konfigurieren.
 
 ```sh
-composer create-project drzeitraum/cakestart-demo my-demo 1.0.0-RC1 --no-dev
+composer create-project drzeitraum/cakestart-demo my-demo --no-dev
 ```
 
 Lassen Sie `--no-dev` weg, wenn Sie Entwicklungswerkzeuge benötigen.
@@ -35,7 +35,7 @@ Die interaktive Einrichtung konfiguriert die Datenbank und legt einen Administra
 In einer konfigurierten CakePHP-Anwendung ab 5.4.5 (5.4-Zweig) mit PHP ab 8.2 und MySQL:
 
 ```sh
-composer require drzeitraum/cakestart:1.0.0-RC1
+composer require drzeitraum/cakestart
 bin/cake plugin load CakeStart
 bin/cake cakestart install --routes
 ```
@@ -54,7 +54,7 @@ Eine Collection besteht aus anwendungseigenen Datensätzen, die über `section_i
 
 Die englische Dokumentation ist das Original. Hier finden Sie die deutsche Übersetzung.
 
-- [PHP-Entwickler-API](docs/de/api.md) (RC3-Entwicklungsstand)
+- [PHP-Entwickler-API](docs/de/api.md)
 - [Installation](docs/de/installation.md) · [Konfiguration](docs/de/configuration.md)
 - [Architektur](docs/de/architecture.md) · [Datenbank](docs/de/database.md)
 - [Sections](docs/de/sections.md) · [Routing](docs/de/routing.md) · [Layouts](docs/de/layouts.md) · [Cells](docs/de/cells.md)

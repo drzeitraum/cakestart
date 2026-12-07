@@ -36,4 +36,4 @@ CakeStart はコンテンツのカスケード削除に ORM のアソシエー�
 
 データが入ったアカウント、セッション、ログイン試行テーブルを配布しないでください。全スキーマは `config/Migrations/20261126000000_InitialCakeStartSchema.php`、アプリケーションテーブルの例はデモのマイグレーションを参照してください。
 
-RC1 より後の開発版では、マイグレーション `20261206020000_AddSectionLocalizationFields` が NULL を許容する `locale`、`translation_parent_id` と `page_type`（既定値 `regular`）を追加します。翻訳元への外部キーは `ON DELETE SET NULL` を使用し、ツリーの親とは異なります。既存のルート Home と 404 には対応する役割が割り当てられます。
+マイグレーション `20261206020000_AddSectionLocalizationFields` が NULL を許容する `locale`、`translation_parent_id` と `page_type`（既定値 `regular`）を追加します。翻訳元への外部キーは `ON DELETE SET NULL` を使用し、ツリーの親とは異なります。既存のルート Home と 404 には対応する役割が割り当てられます。
